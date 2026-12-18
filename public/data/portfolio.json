@@ -1,0 +1,29 @@
+{
+  "profile": {
+    "name": "Omojasola Solomon",
+    "brand": "Genius Realms",
+    "email": "geniusomojasola@gmail.com",
+    "whatsapp": "2348119809701",
+    "youtube": "https://www.youtube.com/@geniusrealms",
+    "showreel": "https://youtu.be/N26Ws2EN-kw?si=d98FVFOGclSC5PA4"
+  },
+  "projects": [
+    {
+      "id": "creative-showreel",
+      "title": "Creative Showreel",
+      "category": "video",
+      "description": "A selection of creative work across editing, motion graphics, 3D and visual effects.",
+      "url": "https://youtu.be/N26Ws2EN-kw?si=d98FVFOGclSC5PA4",
+      "thumbnail": "",
+      "featured": true
+    }
+  ],
+  "models": [
+    {
+      "id": "school-desk",
+      "title": "School Desk",
+      "description": "3D model sample · GLB",
+      "src": "3D%20Models/School%20Desk.glb"
+    }
+  ]
+}
