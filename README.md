@@ -28,6 +28,18 @@ YouTube links and Google Drive file links are embedded in the project viewer. Fo
 
 The website loads GLB files into a Three.js viewer with orbit, zoom and pan controls. Visitors can switch between shaded materials (**Solid**) and a gold mesh **Wireframe** view.
 
+## Add a playable Unity Web game
+
+1. In Unity Hub, make sure the matching Unity Editor installation has **Web Build Support** installed.
+2. Open the project. In Unity 6, use **File → Build Profiles → Web**, switch platform to Web, and build. Keep the complete build output together; do not move or rename files inside it.
+3. Test the build locally using a web server. Unity Web builds should not be tested by opening the generated HTML file directly from disk.
+4. Host the complete Web build on an HTML5 game host such as itch.io. On itch.io, create a project with **Kind of project: HTML**, upload a ZIP whose root contains Unity's generated `index.html`, then set the embed option to **Embed in page**.
+5. Copy the URL from the generated embed iframe's `src` attribute.
+6. Open `/admin.html` on Genius Realms. Add a project under **Game development**, paste the public project page URL in the project link field, and paste the iframe `src` into **Playable Unity Web Game Embed URL**.
+7. Export or copy the updated JSON and commit it to `public/data/portfolio.json`. The game card opens an interactive player inside the portfolio, with fullscreen support.
+
+Keep Web builds lean: visitors must download the game before playing. Unity's Web build has browser and performance limitations compared with a native desktop build. See the [Unity Web platform documentation](https://docs.unity.com/en-us/engine/6000.7/manual/platform-specific/webgl/intro/gettingstarted) and [itch.io HTML5 upload guide](https://itch.io/docs/creators/html5).
+
 ## Important hosting note
 
 GitHub Pages hosts static files. It does not run the Express server or connect to MongoDB. This version uses \`public/data/portfolio.json\` as the public content source. The content desk is a local JSON editor: it intentionally does not store a GitHub access token or database credential in the public browser. Changes become public after the JSON (and any new model file) is committed.
