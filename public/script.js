@@ -1,546 +1,356 @@
-/* ===== 3D VIEWER INITIALIZATION ===== */
-import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
-import {GLTFLoader} from 'https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
-import {OrbitControls} from 'https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-let renderer, scene, camera, controls, curModel;
-const cvs = document.getElementById('model-canvas'), 
-      viewer = document.getElementById('model-viewer'), 
-      vEmpty = document.getElementById('v-empty'), 
-      vStatus = document.getElementById('v-status');
+const DATA_PATH = new URL('./data/portfolio.json', window.location.href);
+const fallbackData = {
+  profile: {name:'Omojasola Solomon',email:'geniusomojasola@gmail.com',whatsapp:'2348119809701',youtube:'https://www.youtube.com/@geniusrealms',showreel:'https://youtu.be/N26Ws2EN-kw'},
+  projects: [{id:'creative-showreel',title:'Creative Showreel',category:'video',description:'A selection of creative work across editing, motion and visual effects.',url:'https://youtu.be/N26Ws2EN-kw'}],
+  models: [{id:'school-desk',title:'School Desk',description:'Interactive 3D model sample.',src:'3D%20Models/School%20Desk.glb'}]
+};
+let portfolio = fallbackData;
+let currentFilter = 'all';
+let modelRoot = null;
+let scene, camera, renderer, controls, wireMaterial;
+let currentView = 'solid';
+let cameraHome = null;
 
-function init3D() {
-  renderer = new THREE.WebGLRenderer({canvas: cvs, antialias: true, alpha: true});
-  renderer.setPixelRatio(window.devicePixelRatio);
+const $ = id => document.getElementById(id);
+const escapeText = value => String(value == null ? '' : value);
+
+function youtubeId(url) {
+  const value = String(url || '');
+  const patterns = [/[?&]v=([\w-]{11})/, /youtu\.be\/([\w-]{11})/, /youtube\.com\/shorts\/([\w-]{11})/, /youtube\.com\/embed\/([\w-]{11})/];
+  for (const pattern of patterns) { const match = value.match(pattern); if (match) return match[1]; }
+  return null;
+}
+
+function sourceInfo(url) {
+  const value = String(url || '').trim();
+  const videoId = youtubeId(value);
+  if (videoId) return {kind:'youtube', embed:'https://www.youtube-nocookie.com/embed/' + videoId, thumbnail:'https://img.youtube.com/vi/' + videoId + '/hqdefault.jpg'};
+  const drive = value.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([A-Za-z0-9_-]+)/);
+  if (drive) return {kind:'drive', embed:'https://drive.google.com/file/d/' + drive[1] + '/preview', thumbnail:null};
+  if (/\.(mp4|webm|ogg)(\?|$)/i.test(value)) return {kind:'video', embed:value, thumbnail:null};
+  return {kind:'link', embed:value, thumbnail:null};
+}
+
+function safeUrl(url) {
+  try { const parsed = new URL(url, window.location.href); return ['http:','https:'].includes(parsed.protocol) ? parsed.href : ''; }
+  catch { return ''; }
+}
+
+function projectLabel(category) {
+  return ({gamedev:'GAME DEVELOPMENT','3d':'3D ART',animation:'ANIMATION',video:'VIDEO / VFX'})[category] || 'PROJECT';
+}
+
+function renderProjects() {
+  const grid = $('project-grid');
+  grid.replaceChildren();
+  const projects = Array.isArray(portfolio.projects) ? portfolio.projects : [];
+  const shown = projects.filter(project => currentFilter === 'all' || project.category === currentFilter);
+  $('count-all').textContent = String(projects.length).padStart(2,'0');
+  $('project-empty').hidden = shown.length > 0;
+  shown.forEach((project, index) => {
+    const info = sourceInfo(project.url);
+    const cover = safeUrl(project.thumbnail) || info.thumbnail;
+    const card = document.createElement('article');
+    card.className = 'project-card';
+    card.tabIndex = 0;
+    card.setAttribute('role','button');
+    const image = document.createElement('div');
+    image.className = 'project-image';
+    const label = document.createElement('span');
+    label.className = 'project-type';
+    label.textContent = projectLabel(project.category);
+    image.append(label);
+    if (cover) {
+      const img = document.createElement('img');
+      img.src = cover;
+      img.alt = escapeText(project.title) + ' preview';
+      img.loading = 'lazy';
+      img.onerror = () => { img.remove(); image.append(makePlaceholder(project.title)); };
+      image.append(img);
+    } else image.append(makePlaceholder(project.title));
+    const open = document.createElement('span');
+    open.className = 'project-open';
+    open.textContent = '↗';
+    image.append(open);
+    const meta = document.createElement('div');
+    meta.className = 'project-meta';
+    const text = document.createElement('div');
+    const title = document.createElement('h3');
+    title.textContent = escapeText(project.title);
+    const description = document.createElement('p');
+    description.textContent = escapeText(project.description || 'Selected creative work.');
+    text.append(title,description);
+    const number = document.createElement('span');
+    number.className = 'project-number';
+    number.textContent = String(index + 1).padStart(2,'0');
+    meta.append(text,number);
+    card.append(image,meta);
+    card.addEventListener('click', () => openProject(project));
+    card.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openProject(project); } });
+    grid.append(card);
+  });
+}
+
+function makePlaceholder(title) {
+  const placeholder = document.createElement('div');
+  placeholder.className = 'project-placeholder';
+  const word = document.createElement('span');
+  word.textContent = escapeText(title || 'Genius Realms');
+  placeholder.append(word);
+  return placeholder;
+}
+
+function openProject(project) {
+  const info = sourceInfo(project.url);
+  $('modal-category').textContent = projectLabel(project.category);
+  $('modal-title').textContent = escapeText(project.title);
+  $('modal-description').textContent = escapeText(project.description || '');
+  const media = $('modal-media');
+  media.replaceChildren();
+  if (info.kind === 'youtube' || info.kind === 'drive') {
+    const frame = document.createElement('iframe');
+    frame.src = info.embed;
+    frame.title = escapeText(project.title);
+    frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    frame.allowFullscreen = true;
+    media.append(frame);
+  } else if (info.kind === 'video') {
+    const video = document.createElement('video');
+    video.src = info.embed;
+    video.controls = true;
+    video.autoplay = true;
+    media.append(video);
+  } else {
+    const message = document.createElement('div');
+    message.className = 'viewer-empty';
+    message.innerHTML = '<span class="viewer-empty-mark">↗</span><p>Open this project in a new tab</p>';
+    media.append(message);
+  }
+  const source = $('modal-source');
+  const url = safeUrl(project.url);
+  source.href = url || '#';
+  source.hidden = !url;
+  if (info.kind === 'link' && url) window.open(url,'_blank','noopener,noreferrer');
+  $('project-modal').classList.add('open');
+  $('project-modal').setAttribute('aria-hidden','false');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeProject() {
+  $('project-modal').classList.remove('open');
+  $('project-modal').setAttribute('aria-hidden','true');
+  $('modal-media').replaceChildren();
+  document.body.style.overflow = '';
+}
+
+function applyProfile() {
+  const profile = portfolio.profile || {};
+  const email = String(profile.email || 'geniusomojasola@gmail.com').trim();
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) $('contact-email').href = 'mailto:' + email;
+  if (profile.youtube) $('contact-youtube').href = safeUrl(profile.youtube) || '#';
+  if (profile.whatsapp) $('contact-whatsapp').href = 'https://wa.me/' + String(profile.whatsapp).replace(/\D/g,'');
+  const reel = safeUrl(profile.showreel || fallbackData.profile.showreel);
+  if (reel) { $('hero-reel-card').href = reel; $('hero-reel-link').href = reel; }
+  const reelInfo = sourceInfo(profile.showreel || fallbackData.profile.showreel);
+  if (reelInfo.thumbnail) $('hero-reel-image').src = reelInfo.thumbnail;
+}
+
+function setupFilters() {
+  $('project-filters').addEventListener('click', event => {
+    const button = event.target.closest('[data-filter]');
+    if (!button) return;
+    currentFilter = button.dataset.filter;
+    document.querySelectorAll('.filter-button').forEach(item => item.classList.toggle('active',item === button));
+    renderProjects();
+  });
+}
+
+function setupViewer() {
+  const canvas = $('model-canvas');
+  const viewport = $('model-viewport');
+  renderer = new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.2;
-  
+  renderer.toneMappingExposure = 1.15;
   scene = new THREE.Scene();
-  camera = new THREE.PerspectiveCamera(45, 1, 0.01, 1000);
-  camera.position.set(0, 1.5, 4);
-  
-  controls = new OrbitControls(camera, cvs);
+  camera = new THREE.PerspectiveCamera(38,1,.01,1000);
+  camera.position.set(3,2.1,3.6);
+  controls = new OrbitControls(camera,canvas);
   controls.enableDamping = true;
-  controls.dampingFactor = 0.05;
-  controls.minDistance = 0.4;
-  controls.maxDistance = 20;
-  
-  scene.add(new THREE.AmbientLight(0xffffff, .5));
-  const d = new THREE.DirectionalLight(0xffffff, 1.2);
-  d.position.set(3, 5, 3);
-  scene.add(d);
-  
-  const bl = new THREE.PointLight(0x00aaff, 2.5, 12);
-  bl.position.set(-3, 1, -3);
-  scene.add(bl);
-  
-  resize();
-  window.addEventListener('resize', resize);
-  
-  (function loop() {
-    requestAnimationFrame(loop);
-    controls.update();
-    renderer.render(scene, camera);
-  })();
-}
-
-function resize() {
-  const w = viewer.clientWidth, h = viewer.clientHeight;
-  if (renderer && w > 0 && h > 0) {
-    renderer.setSize(w, h);
-    camera.aspect = w / h;
+  controls.dampingFactor = .065;
+  controls.minDistance = .35;
+  controls.maxDistance = 30;
+  controls.target.set(0,0,0);
+  scene.add(new THREE.HemisphereLight(0xd9c8a5,0x24201a,2.1));
+  const key = new THREE.DirectionalLight(0xffe4b0,3.0);
+  key.position.set(4,7,5);
+  scene.add(key);
+  const fill = new THREE.DirectionalLight(0xffffff,1.1);
+  fill.position.set(-5,2,-4);
+  scene.add(fill);
+  const grid = new THREE.GridHelper(12,24,0x8b7040,0x3d3425);
+  grid.position.y = -1.35;
+  grid.material.transparent = true;
+  grid.material.opacity = .23;
+  scene.add(grid);
+  wireMaterial = new THREE.MeshBasicMaterial({color:0xd4b16b,wireframe:true,transparent:true,opacity:.95});
+  const resize = () => {
+    const width = viewport.clientWidth;
+    const height = viewport.clientHeight;
+    if (!width || !height) return;
+    renderer.setSize(width,height,false);
+    camera.aspect = width / height;
     camera.updateProjectionMatrix();
-  }
-}
-
-window._loadModel = function(url, name) {
-  vEmpty.style.display = 'none';
-  vStatus.textContent = '> LOADING_MODEL...';
-  
-  if (curModel) {
-    scene.remove(curModel);
-    curModel = null;
-  }
-  
-  new GLTFLoader().load(url, gltf => {
-    curModel = gltf.scene;
-    scene.add(curModel);
-    
-    const box = new THREE.Box3().setFromObject(curModel);
-    const c = box.getCenter(new THREE.Vector3());
-    const s = box.getSize(new THREE.Vector3());
-    const sc = 2 / Math.max(s.x, s.y, s.z);
-    
-    curModel.scale.setScalar(sc);
-    curModel.position.sub(c.multiplyScalar(sc));
-    
-    camera.position.set(0, 1, 3);
-    controls.target.set(0, 0, 0);
-    controls.update();
-    
-    vStatus.textContent = '> MODEL: ' + name.toUpperCase().replace(/\s/g, '_');
-  }, p => {
-    if (p.total > 0) vStatus.textContent = '> LOADING... ' + Math.round(p.loaded / p.total * 100) + '%';
-  }, () => {
-    vStatus.textContent = '> ERROR: LOAD_FAILED';
-    vEmpty.style.display = 'flex';
-  });
-};
-
-init3D();
-
-/* ===== MATRIX EFFECT ===== */
-(function() {
-  const c = document.getElementById('matrix-canvas');
-  const x = c.getContext('2d');
-  const ch = '01アイウエカキ<>{}[];=+-*/!?∑∇∂∫λΩπ█▓░▒'.split('');
-  let cols, drops;
-  
-  function rs() {
-    c.width = innerWidth;
-    c.height = innerHeight;
-    cols = Math.floor(innerWidth / 16);
-    drops = Array(cols).fill(1);
-  }
-  
-  function draw() {
-    x.fillStyle = 'rgba(3,5,8,.07)';
-    x.fillRect(0, 0, c.width, c.height);
-    
-    drops.forEach((d, i) => {
-      const bright = Math.random() > .88;
-      x.fillStyle = bright ? 'rgba(180,235,255,0.92)' : 'rgba(0,170,255,' + (0.15 + Math.random() * .4) + ')';
-      x.font = (bright ? 'bold ' : '') + '13px Share Tech Mono';
-      x.fillText(ch[Math.floor(Math.random() * ch.length)], i * 16, d * 16);
-      
-      if (d * 16 > c.height && Math.random() > .975) drops[i] = 0;
-      drops[i]++;
-    });
-  }
-  
-  rs();
-  addEventListener('resize', rs);
-  setInterval(draw, 48);
-})();
-
-/* ===== TYPING EFFECT ===== */
-(function() {
-  const el = document.getElementById('tag-text');
-  const txt = 'Reality is just another project.';
-  let i = 0;
-  
-  function t() {
-    if (i < txt.length) {
-      el.textContent += txt[i++];
-      setTimeout(t, 52);
-    }
-  }
-  
-  setTimeout(t, 1100);
-})();
-
-/* ===== SKILL BARS ANIMATION ===== */
-const sio = new IntersectionObserver(entries => {
-  entries.forEach(e => {
-    if (e.isIntersecting) {
-      e.target.querySelectorAll('.sb-fill').forEach(b => b.style.width = b.dataset.w + '%');
-      sio.unobserve(e.target);
-    }
-  });
-}, {threshold: .3});
-
-document.querySelectorAll('[data-anim]').forEach(el => sio.observe(el));
-
-/* ===== DATA ===== */
-const API = {
-  async get(path) {
-    const r = await fetch(path);
-    return r.json();
-  },
-  async post(path, body) {
-    const r = await fetch(path, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-admin-password': getAdmPw() },
-      body: JSON.stringify(body)
-    });
-    return r.json();
-  },
-  async del(path) {
-    const r = await fetch(path, {
-      method: 'DELETE',
-      headers: { 'x-admin-password': getAdmPw() }
-    });
-    return r.json();
-  }
-};
-
-const DEF_PW = 'GeniusRealms1';
-const getAdmPw = () => sessionStorage.getItem('gr_adm_pw') || '';
-
-const DEF_D = {
-  org: 'GENIUS_REALMS',
-  tag: 'Reality is just another project.',
-  h1: 'OMOJASOLA',
-  h2: 'SOLOMON',
-  fn: 'Omojasola Solomon Oluwadamilare',
-  email: 'geniusomojasola@gmail.com',
-  phone: '2348119809701',
-  yt: 'https://www.youtube.com/@geniusrealms'
-};
-
-/* ===== LOAD ALL DATA FROM SERVER ===== */
-async function loadAll() {
-  try {
-    const data = await API.get('/api/data');
-    renderVids('gamedev', data.gamedev || []);
-    renderVids('animation', data.animation || []);
-    renderVids('video', data.video || []);
-    renderModels(data.threed || []);
-    renderReviews(data.reviews || []);
-    applyDetails(data.details || {});
-  } catch(e) {
-    console.error('Failed to load data:', e);
-  }
-}
-
-/* ===== APPLY DETAILS ===== */
-function applyDetails(d) {
-  d = Object.assign({}, DEF_D, d);
-  document.getElementById('nav-logo').innerHTML = d.org.replace('_', '<span>_</span>');
-  document.getElementById('hero-line1').textContent = d.h1;
-  document.getElementById('hero-line2').textContent = d.h2;
-  document.getElementById('about-tagline-p').textContent = d.tag;
-  document.getElementById('footer-org').textContent = d.org;
-  document.getElementById('footer-tag').textContent = d.tag;
-  document.getElementById('footer-name').textContent = d.fn;
-  document.getElementById('footer-year').textContent = new Date().getFullYear();
-  document.getElementById('c-email').textContent = d.email;
-  document.getElementById('c-email').href = 'mailto:' + d.email;
-  document.getElementById('c-phone').href = 'https://wa.me/' + d.phone;
-  document.getElementById('c-yt').textContent = d.yt.replace('https://', '');
-  document.getElementById('c-yt').href = d.yt;
-  document.getElementById('dt-org').value = d.org;
-  document.getElementById('dt-tag').value = d.tag;
-  document.getElementById('dt-h1').value = d.h1;
-  document.getElementById('dt-h2').value = d.h2;
-  document.getElementById('dt-fn').value = d.fn;
-  document.getElementById('dt-email').value = d.email;
-  document.getElementById('dt-phone').value = d.phone;
-  document.getElementById('dt-yt').value = d.yt;
-}
-
-window.saveDetails = async () => {
-  const body = {
-    org: document.getElementById('dt-org').value || DEF_D.org,
-    tag: document.getElementById('dt-tag').value || DEF_D.tag,
-    h1: (document.getElementById('dt-h1').value || DEF_D.h1).toUpperCase(),
-    h2: (document.getElementById('dt-h2').value || DEF_D.h2).toUpperCase(),
-    fn: document.getElementById('dt-fn').value || DEF_D.fn,
-    email: document.getElementById('dt-email').value || DEF_D.email,
-    phone: (document.getElementById('dt-phone').value || DEF_D.phone).replace(/\D/g, ''),
-    yt: document.getElementById('dt-yt').value || DEF_D.yt,
   };
-  const res = await API.post('/api/details', body);
-  if (res._id) {
-    applyDetails(res);
-    const m = document.getElementById('dt-msg');
-    m.style.display = 'block';
-    m.style.color = 'var(--blue)';
-    m.textContent = '> DETAILS_SAVED ✓';
-    setTimeout(() => m.style.display = 'none', 2500);
-  }
-};
-
-/* ===== URL PARSER ===== */
-function parseUrl(url) {
-  url = url.trim();
-  
-  const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_\-]{11})/);
-  if (yt) return { kind: 'yt', embed: `https://www.youtube.com/embed/${yt[1]}?autoplay=1`, thumb: `https://img.youtube.com/vi/${yt[1]}/mqdefault.jpg` };
-  
-  const yte = url.match(/youtube\.com\/embed\/([A-Za-z0-9_\-]{11})/);
-  if (yte) return { kind: 'yt', embed: url + (url.includes('?') ? '&' : '?') + 'autoplay=1', thumb: `https://img.youtube.com/vi/${yte[1]}/mqdefault.jpg` };
-  
-  const gd = url.match(/drive\.google\.com\/file\/d\/([^\/\?]+)/);
-  if (gd) return { kind: 'iframe', embed: `https://drive.google.com/file/d/${gd[1]}/preview`, thumb: null };
-  
-  return { kind: 'direct', embed: url, thumb: null };
+  new ResizeObserver(resize).observe(viewport);
+  resize();
+  const animate = () => { requestAnimationFrame(animate); controls.update(); renderer.render(scene,camera); };
+  animate();
+  $('solid-button').addEventListener('click',() => setModelMode('solid'));
+  $('wire-button').addEventListener('click',() => setModelMode('wireframe'));
+  $('reset-view').addEventListener('click',resetCamera);
 }
 
-/* ===== RENDER VIDEOS ===== */
-const ICONS = { gamedev: '🎮', animation: '🎞️', video: '🎬' };
-
-function renderVids(sec, items) {
-  const gid = { gamedev: 'gd-grid', animation: 'an-grid', video: 've-grid' }[sec];
-  const eid = { gamedev: 'gd-empty', animation: 'an-empty', video: 've-empty' }[sec];
-  const grid = document.getElementById(gid);
-  
-  grid.querySelectorAll('.vcard').forEach(c => c.remove());
-  document.getElementById(eid).style.display = items.length ? 'none' : 'block';
-  
-  items.forEach(item => {
-    const p = parseUrl(item.url);
-    const card = document.createElement('div');
-    card.className = 'vcard';
-    card.innerHTML = `
-      <div class="vthumb">
-        ${p.thumb ? `<img src="${p.thumb}" alt="">` : `<div class="vthumb-ph"><span>${ICONS[sec]}</span></div>`}
-        <div class="voverlay"><div class="play-ring">▶</div></div>
-      </div>
-      <div class="vinfo"><div class="vtitle">${item.title}</div>${item.desc ? `<div class="vdesc">${item.desc}</div>` : ''}</div>
-      <div class="adel-wrap"><button class="adel-btn" onclick="delItem('video','${item._id}','${sec}');event.stopPropagation()">✕ DEL</button></div>`;
-    
-    card.addEventListener('click', () => openVid(item.title, item.desc, p.embed, p.kind));
-    grid.insertBefore(card, grid.querySelector('.adm-add'));
-  });
-}
-
-/* ===== RENDER 3D ===== */
-function renderModels(items) {
-  const list = document.getElementById('model-list');
-  list.querySelectorAll('.mitem').forEach(m => m.remove());
-  document.getElementById('model-empty').style.display = items.length ? 'none' : 'block';
-  
-  items.forEach(item => {
-    const el = document.createElement('div');
-    el.className = 'mitem';
-    el.innerHTML = `
-      <div class="mitem-icon">🧊</div>
-      <div class="mitem-info"><div class="mitem-title">${item.title}</div><div class="mitem-desc">${item.desc || '.glb model'}</div></div>
-      <button class="adel-btn" onclick="delItem('model','${item._id}');event.stopPropagation()">✕</button>`;
-    
-    el.addEventListener('click', () => {
-      document.querySelectorAll('.mitem').forEach(m => m.classList.remove('act'));
-      el.classList.add('act');
-      window._loadModel && window._loadModel(item.url, item.title);
-    });
-    
-    list.appendChild(el);
-  });
-}
-
-/* ===== RENDER REVIEWS ===== */
-function renderReviews(items) {
-  const grid = document.getElementById('rv-grid');
-  grid.querySelectorAll('.rcard').forEach(c => c.remove());
-  document.getElementById('rv-empty').style.display = items.length ? 'none' : 'block';
-  
-  items.forEach(item => {
-    const s = item.stars || 5;
-    const card = document.createElement('div');
-    card.className = 'rcard';
-    card.innerHTML = `
-      <div class="rcard-stars">${'★'.repeat(s)}${'☆'.repeat(5 - s)}</div>
-      <div class="rcard-quote">"</div>
-      <div class="rcard-text">${item.text}</div>
-      <div class="rcard-author">${item.name}</div>
-      ${item.role ? `<div class="rcard-role">${item.role}</div>` : ''}
-      <div class="adel-wrap"><button class="adel-btn" onclick="delItem('review','${item._id}')">✕ DEL</button></div>`;
-    
-    grid.insertBefore(card, document.getElementById('rv-addbtn'));
-  });
-}
-
-/* ===== VIDEO MODAL ===== */
-function openVid(title, desc, embed, kind) {
-  document.getElementById('mod-title').textContent = title.toUpperCase();
-  document.getElementById('mod-desc').textContent = desc || '';
-  document.getElementById('mod-embed').innerHTML = kind === 'direct'
-    ? `<video controls autoplay style="width:100%;height:100%"><source src="${embed}"></video>`
-    : `<iframe src="${embed}" allowfullscreen allow="autoplay;encrypted-media"></iframe>`;
-  document.getElementById('vid-modal').classList.add('open');
-}
-
-window.closeVid = () => {
-  document.getElementById('vid-modal').classList.remove('open');
-  document.getElementById('mod-embed').innerHTML = '';
-};
-
-document.getElementById('vid-modal').addEventListener('click', e => {
-  if (e.target === document.getElementById('vid-modal')) window.closeVid();
-});
-
-/* ===== HIRE ME ===== */
-window.hireSend = ch => {
-  const d = DEF_D;
-  const name = document.getElementById('hf-name').value.trim() || '(not provided)';
-  const svc = document.getElementById('hf-service').value || '(not specified)';
-  const budget = document.getElementById('hf-budget').value.trim() || 'Not mentioned';
-  const desc = document.getElementById('hf-desc').value.trim() || '(no description)';
-  const msg = `Hi Genius! I found you through your portfolio.\n\nName: ${name}\nService: ${svc}\nBudget: ${budget}\n\nProject:\n${desc}`;
-  
-  if (ch === 'wa') window.open('https://wa.me/' + d.phone + '?text=' + encodeURIComponent(msg), '_blank');
-  else if (ch === 'em') window.open('mailto:' + d.email + '?subject=' + encodeURIComponent('Project Inquiry — ' + svc) + '&body=' + encodeURIComponent(msg), '_blank');
-  else window.open('https://wa.me/' + d.phone, '_blank');
-};
-
-/* ===== AUTH ===== */
-let isAdm = false;
-
-window.openAuth = () => {
-  if (isAdm) { toggleAdmin(); return; }
-  document.getElementById('pw-modal').classList.add('open');
-  setTimeout(() => document.getElementById('pw-in').focus(), 50);
-};
-
-window.closePw = () => {
-  document.getElementById('pw-modal').classList.remove('open');
-  document.getElementById('pw-in').value = '';
-  document.getElementById('pw-err').style.display = 'none';
-};
-
-window.authCheck = async () => {
-  const pw = document.getElementById('pw-in').value;
-  try {
-    const res = await fetch('/api/auth', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password: pw })
-    });
-    
-    if (res.ok) {
-      sessionStorage.setItem('gr_adm_pw', pw);
-      isAdm = true;
-      closePw();
-      document.body.classList.add('adm');
-      document.getElementById('admin-btn').classList.add('on');
-      document.getElementById('admin-panel').classList.add('open');
-      loadAll();
-    } else {
-      document.getElementById('pw-err').style.display = 'block';
-      document.getElementById('pw-in').value = '';
+function disposeModel(root) {
+  if (!root) return;
+  root.traverse(object => {
+    if (object.geometry) object.geometry.dispose();
+    if (object.material) {
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      materials.forEach(material => { if (material !== wireMaterial) material.dispose(); });
     }
-  } catch(e) {
-    document.getElementById('pw-err').style.display = 'block';
-  }
-};
-
-function toggleAdmin() {
-  document.getElementById('admin-panel').classList.toggle('open');
+  });
+  scene.remove(root);
 }
 
-window.closeAdmin = () => {
-  document.getElementById('admin-panel').classList.remove('open');
-  document.body.classList.remove('adm');
-  isAdm = false;
-  document.getElementById('admin-btn').classList.remove('on');
-};
-
-window.openAdminTo = tab => {
-  if (!isAdm) { window.openAuth(); return; }
-  document.getElementById('admin-panel').classList.add('open');
-  apTab(tab);
-};
-
-/* ===== ADMIN TABS ===== */
-window.apTab = tab => {
-  const tabs = ['gamedev', 'threed', 'animation', 'video', 'reviews', 'details', 'data'];
-  document.querySelectorAll('.ap-tab').forEach((t, i) => t.classList.toggle('on', tabs[i] === tab));
-  document.querySelectorAll('.ap-sec').forEach(s => s.classList.remove('on'));
-  document.getElementById('ap-' + tab).classList.add('on');
-  if (tab === 'details') loadAll();
-};
-
-/* ===== ADD ITEMS ===== */
-window.addVid = async sec => {
-  const p = { gamedev: 'gd', animation: 'an', video: 've' }[sec];
-  const t = document.getElementById(p + '-t').value.trim();
-  const d = document.getElementById(p + '-d').value.trim();
-  const u = document.getElementById(p + '-u').value.trim();
-  
-  if (!t || !u) { alert('Title and URL are required.'); return; }
-  
-  const res = await API.post('/api/videos', { section: sec, title: t, desc: d, url: u });
-  if (res._id) {
-    document.getElementById(p + '-t').value = '';
-    document.getElementById(p + '-d').value = '';
-    document.getElementById(p + '-u').value = '';
-    loadAll();
+function setModelMode(mode) {
+  currentView = mode;
+  if (modelRoot) {
+    modelRoot.traverse(object => {
+      if (!object.isMesh) return;
+      if (!object.userData.originalMaterial) object.userData.originalMaterial = object.material;
+      object.material = mode === 'wireframe' ? wireMaterial : object.userData.originalMaterial;
+    });
   }
-};
+  $('solid-button').classList.toggle('active',mode === 'solid');
+  $('wire-button').classList.toggle('active',mode === 'wireframe');
+}
 
-window.addModel = async () => {
-  const t = document.getElementById('td-t').value.trim();
-  const d = document.getElementById('td-d').value.trim();
-  const u = document.getElementById('td-u').value.trim();
-  
-  if (!t || !u) { alert('Name and URL are required.'); return; }
-  
-  const res = await API.post('/api/models', { title: t, desc: d, url: u });
-  if (res._id) {
-    document.getElementById('td-t').value = '';
-    document.getElementById('td-d').value = '';
-    document.getElementById('td-u').value = '';
-    loadAll();
+function resetCamera() {
+  if (!cameraHome) return;
+  camera.position.copy(cameraHome.position);
+  controls.target.copy(cameraHome.target);
+  controls.update();
+}
+
+function renderModelList() {
+  const list = $('model-list');
+  list.replaceChildren();
+  const models = Array.isArray(portfolio.models) ? portfolio.models : [];
+  $('model-count').textContent = String(models.length).padStart(2,'0');
+  if (!models.length) {
+    const empty = document.createElement('p');
+    empty.className = 'model-empty';
+    empty.textContent = 'No models added yet. New GLB models can be added through the content editor.';
+    list.append(empty);
+    return;
   }
-};
+  models.forEach((model,index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'model-item';
+    const number = document.createElement('span');
+    number.className = 'model-index';
+    number.textContent = String(index + 1).padStart(2,'0');
+    const text = document.createElement('span');
+    const title = document.createElement('strong');
+    title.textContent = escapeText(model.title);
+    const desc = document.createElement('small');
+    desc.textContent = escapeText(model.description || 'GLB MODEL');
+    text.append(title,desc);
+    button.append(number,text);
+    button.addEventListener('click',() => {
+      document.querySelectorAll('.model-item').forEach(item => item.classList.toggle('active',item === button));
+      loadModel(model);
+    });
+    list.append(button);
+  });
+  if (models.length) list.querySelector('.model-item').click();
+}
 
-window.addReview = async () => {
-  const name = document.getElementById('rv-name').value.trim();
-  const role = document.getElementById('rv-role').value.trim();
-  const text = document.getElementById('rv-text').value.trim();
-  
-  if (!name || !text) { alert('Name and review text are required.'); return; }
-  
-  const res = await API.post('/api/reviews', { name, role, text, stars: curStar });
-  if (res._id) {
-    document.getElementById('rv-name').value = '';
-    document.getElementById('rv-role').value = '';
-    document.getElementById('rv-text').value = '';
-    setStar(5);
-    loadAll();
+function loadModel(item) {
+  if (!scene) return;
+  const url = safeUrl(new URL(item.src,window.location.href).href);
+  if (!url) { $('viewer-status').textContent = 'ERROR / INVALID MODEL URL'; return; }
+  $('viewer-title').textContent = escapeText(item.title).toUpperCase();
+  $('viewer-status').textContent = 'LOADING / ' + escapeText(item.title).toUpperCase();
+  $('viewer-empty').style.display = 'none';
+  const loader = new GLTFLoader();
+  loader.load(url,gltf => {
+    disposeModel(modelRoot);
+    modelRoot = gltf.scene;
+    scene.add(modelRoot);
+    const bounds = new THREE.Box3().setFromObject(modelRoot);
+    const size = bounds.getSize(new THREE.Vector3());
+    const center = bounds.getCenter(new THREE.Vector3());
+    const longest = Math.max(size.x,size.y,size.z) || 1;
+    const scale = 2.5 / longest;
+    modelRoot.scale.setScalar(scale);
+    modelRoot.position.set(-center.x*scale,-center.y*scale,-center.z*scale);
+    modelRoot.traverse(object => { if (object.isMesh) { object.castShadow = true; object.receiveShadow = true; object.userData.originalMaterial = object.material; } });
+    const distance = Math.max(3.5,longest * scale * 2.7);
+    camera.position.set(distance*.9,distance*.62,distance);
+    controls.target.set(0,0,0);
+    controls.update();
+    cameraHome = {position:camera.position.clone(),target:controls.target.clone()};
+    setModelMode(currentView);
+    $('viewer-status').textContent = 'LOADED / ' + escapeText(item.title).toUpperCase();
+  },progress => {
+    if (progress.total) $('viewer-status').textContent = 'LOADING / ' + Math.round(progress.loaded/progress.total*100) + '%';
+  },error => {
+    console.error('Model load failed:',error);
+    $('viewer-status').textContent = 'ERROR / COULD NOT LOAD MODEL';
+    $('viewer-empty').style.display = 'flex';
+  });
+}
+
+function setupModal() {
+  $('modal-close').addEventListener('click',closeProject);
+  $('project-modal').addEventListener('click',event => { if (event.target.matches('[data-close-modal]')) closeProject(); });
+  window.addEventListener('keydown',event => { if (event.key === 'Escape') closeProject(); });
+}
+
+function setupMobileNav() {
+  const toggle = $('menu-toggle');
+  const nav = $('main-nav');
+  toggle.addEventListener('click',() => {
+    const open = nav.classList.toggle('open');
+    toggle.setAttribute('aria-expanded',String(open));
+  });
+  nav.querySelectorAll('a').forEach(link => link.addEventListener('click',() => { nav.classList.remove('open'); toggle.setAttribute('aria-expanded','false'); }));
+}
+
+async function boot() {
+  try {
+    const response = await fetch(DATA_PATH.href + '?v=' + Date.now(),{cache:'no-store'});
+    if (!response.ok) throw new Error('Portfolio data unavailable');
+    const remote = await response.json();
+    portfolio = Object.assign({},fallbackData,remote);
+  } catch (error) {
+    console.warn('Using fallback portfolio data:',error);
   }
-};
+  applyProfile();
+  renderProjects();
+  setupViewer();
+  renderModelList();
+  setupFilters();
+  setupModal();
+  setupMobileNav();
+}
 
-window.delItem = async (type, id, sec) => {
-  if (!confirm('Delete this item?')) return;
-  if (type === 'video') await API.del('/api/videos/' + id);
-  else if (type === 'model') await API.del('/api/models/' + id);
-  else if (type === 'review') await API.del('/api/reviews/' + id);
-  loadAll();
-};
-
-/* ===== CHANGE PASSWORD ===== */
-window.changePw = () => {
-  const np = document.getElementById('np-in').value;
-  const cp = document.getElementById('cp-in').value;
-  const msg = document.getElementById('pw-chg-msg');
-  msg.style.display = 'block';
-  
-  if (!np) { msg.textContent = 'ERROR: password cannot be empty'; msg.style.color = '#ff4466'; return; }
-  if (np !== cp) { msg.textContent = 'ERROR: passwords do not match'; msg.style.color = '#ff4466'; return; }
-  
-  msg.textContent = '> To change password, update ADMIN_PASSWORD in your .env file and redeploy.';
-  msg.style.color = 'var(--blue)';
-};
-
-/* ===== STARS ===== */
-let curStar = 5;
-window.setStar = v => {
-  curStar = v;
-  document.querySelectorAll('.star-btn').forEach(b => b.classList.toggle('on', parseInt(b.dataset.v) <= v));
-};
-setStar(5);
-
-/* ===== ESC KEY ===== */
-addEventListener('keydown', e => {
-  if (e.key === 'Escape') {
-    window.closeVid();
-    window.closePw();
-  }
-});
-
-/* ===== MOBILE NAV ===== */
-window.toggleMobileNav = () => {
-  document.getElementById('mobile-nav').classList.toggle('open');
-  document.getElementById('ham-btn').classList.toggle('open');
-};
-
-window.closeMobileNav = () => {
-  document.getElementById('mobile-nav').classList.remove('open');
-  document.getElementById('ham-btn').classList.remove('open');
-};
-
-/* ===== INITIALIZE ===== */
-loadAll();
+boot();
