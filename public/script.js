@@ -62,7 +62,7 @@ function renderProjects() {
     image.className = 'project-image';
     const label = document.createElement('span');
     label.className = 'project-type';
-    label.textContent = projectLabel(project.category);
+    label.textContent = project.embedUrl ? 'PLAYABLE GAME' : projectLabel(project.category);
     image.append(label);
     if (cover) {
       const img = document.createElement('img');
@@ -106,12 +106,21 @@ function makePlaceholder(title) {
 
 function openProject(project) {
   const info = sourceInfo(project.url);
-  $('modal-category').textContent = projectLabel(project.category);
+  const playableUrl = safeUrl(project.embedUrl);
+  $('modal-category').textContent = playableUrl ? 'PLAYABLE UNITY WEB GAME' : projectLabel(project.category);
   $('modal-title').textContent = escapeText(project.title);
   $('modal-description').textContent = escapeText(project.description || '');
   const media = $('modal-media');
   media.replaceChildren();
-  if (info.kind === 'youtube' || info.kind === 'drive') {
+  if (playableUrl) {
+    const frame = document.createElement('iframe');
+    frame.src = playableUrl;
+    frame.title = escapeText(project.title) + ' playable game';
+    frame.allow = 'autoplay; fullscreen; gamepad; xr-spatial-tracking; clipboard-read; clipboard-write';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    media.append(frame);
+  } else if (info.kind === 'youtube' || info.kind === 'drive') {
     const frame = document.createElement('iframe');
     frame.src = info.embed;
     frame.title = escapeText(project.title);
@@ -133,8 +142,9 @@ function openProject(project) {
   const source = $('modal-source');
   const url = safeUrl(project.url);
   source.href = url || '#';
+  source.textContent = playableUrl ? 'OPEN GAME PAGE ↗' : 'OPEN ORIGINAL ↗';
   source.hidden = !url;
-  if (info.kind === 'link' && url) window.open(url,'_blank','noopener,noreferrer');
+  if (info.kind === 'link' && url && !playableUrl) window.open(url,'_blank','noopener,noreferrer');
   $('project-modal').classList.add('open');
   $('project-modal').setAttribute('aria-hidden','false');
   document.body.style.overflow = 'hidden';
