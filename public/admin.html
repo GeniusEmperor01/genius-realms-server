@@ -21,7 +21,9 @@
         <h2>Add a video project</h2>
         <div class="field"><label for="project-title">PROJECT TITLE</label><input id="project-title" placeholder="e.g. DLG — Gameplay Trailer"></div>
         <div class="field"><label for="project-category">CATEGORY</label><select id="project-category"><option value="gamedev">Game development</option><option value="3d">3D art</option><option value="animation">Animation</option><option value="video">Video / VFX</option></select></div>
-        <div class="field"><label for="project-url">YOUTUBE OR GOOGLE DRIVE LINK</label><input id="project-url" type="url" placeholder="https://youtu.be/... or https://drive.google.com/file/d/.../"></div>
+        <div class="field"><label for="project-url">PROJECT PAGE / YOUTUBE / DRIVE LINK</label><input id="project-url" type="url" placeholder="https://youtu.be/... or https://yourgame.itch.io/..."></div>
+        <div class="field"><label for="project-embed">PLAYABLE UNITY WEB GAME EMBED URL (OPTIONAL)</label><input id="project-embed" type="url" placeholder="Paste the iframe src URL from your hosted Unity Web game"></div>
+        <p style="font-size:9px;color:var(--muted);line-height:1.8;margin:-5px 0 13px">For a Unity game, host the Web build (for example on itch.io), then paste the game's embed iframe URL here. The project card will open a playable game window.</p>
         <div class="field"><label for="project-description">DESCRIPTION</label><textarea id="project-description" placeholder="What did you create? What was your role?"></textarea></div>
         <div class="field"><label for="project-thumbnail">CUSTOM THUMBNAIL URL (OPTIONAL)</label><input id="project-thumbnail" type="url" placeholder="https://...jpg"></div>
         <button class="desk-button primary" id="add-project">ADD PROJECT +</button><div class="content-items" id="project-items"></div>
@@ -34,7 +36,7 @@
         <p style="font-size:9px;color:var(--muted);line-height:1.8">Upload the <strong style="color:var(--ink)">.glb</strong> file into <code>public/models/</code> in the GitHub repository first. Then enter its path above, for example <code>models/robot-character.glb</code>. The existing School Desk model can also be used at <code>3D%20Models/School%20Desk.glb</code>.</p>
         <button class="desk-button primary" id="add-model">ADD MODEL +</button><div class="content-items" id="model-items"></div>
       </section>
-      <div class="notice"><strong>How publishing works:</strong> GitHub Pages is static hosting, so this page does not write directly into your repository. It is deliberately not storing a GitHub token in the public site. Add your projects here, then use <strong>Download JSON</strong> or <strong>Copy JSON</strong>. Open the portfolio data file on GitHub, replace its contents with the copied JSON, and commit. To add a model, upload its <code>.glb</code> file to <code>public/models/</code> as a separate GitHub commit. Your site rebuilds automatically after the commits.</div>
+      <div class="notice"><strong>How publishing works:</strong> GitHub Pages is static hosting, so this page does not write directly into your repository. Add projects here, then use <strong>Download JSON</strong> or <strong>Copy JSON</strong> and commit the updated data file to GitHub. For a Unity game, build for the Web platform, host the full build on a service such as itch.io, and paste its iframe <code>src</code> into the Playable Embed URL field. Do not paste a private token into this public page. To add a 3D model, upload its <code>.glb</code> file to the repository and add its path here.</div>
     </div>
     <div class="desk-actions"><button class="desk-button primary" id="download-json">DOWNLOAD UPDATED JSON</button><button class="desk-button" id="copy-json">COPY JSON</button><button class="desk-button" id="import-json">IMPORT JSON BACKUP</button><input id="import-file" type="file" accept="application/json,.json" hidden></div>
     <div class="status" id="status" role="status"></div>
@@ -73,8 +75,10 @@
       const title = $('project-title').value.trim(); const url = $('project-url').value.trim();
       if (!title || !url) { status('Add a project title and a video link first.'); return; }
       if (!/^https:\/\//i.test(url)) { status('Use a complete HTTPS link.'); return; }
-      state.projects.push({id:makeId(title),title,category:$('project-category').value,description:$('project-description').value.trim(),url,thumbnail:$('project-thumbnail').value.trim()});
-      ['project-title','project-url','project-description','project-thumbnail'].forEach(id => $(id).value = '');
+      const embedUrl = $('project-embed').value.trim();
+      if (embedUrl && !/^https:\/\//i.test(embedUrl)) { status('Use a complete HTTPS embed URL.'); return; }
+      state.projects.push({id:makeId(title),title,category:$('project-category').value,description:$('project-description').value.trim(),url,embedUrl,thumbnail:$('project-thumbnail').value.trim()});
+      ['project-title','project-url','project-embed','project-description','project-thumbnail'].forEach(id => $(id).value = '');
       renderLists(); status('Project added to this editor. Export the JSON to publish it.');
     });
     $('add-model').addEventListener('click',() => {
