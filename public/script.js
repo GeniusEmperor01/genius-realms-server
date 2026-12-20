@@ -15,7 +15,7 @@ let scene, camera, renderer, controls, wireMaterial;
 let currentView = 'solid';
 let cameraHome = null;
 let showreelFrame = null;
-let showreelVideoId = 'N26Ws2EN-kw';
+let showreelVideoId = 'N2yVij9h-Y8';
 let showreelClock = null;
 let reelDuration = 0;
 let reelCurrentTime = 0;
@@ -186,19 +186,46 @@ function setupShowreelPlayer() {
 }
 
 function loadYouTubeApi() {
-  if (window.YT && window.YT.Player) { createShowreelPlayer(); return; }
+  if (window.YT?.Player) { createShowreelPlayer(); return; }
   const previous = window.onYouTubeIframeAPIReady;
   window.onYouTubeIframeAPIReady = () => {
     if (typeof previous === 'function') previous();
     createShowreelPlayer();
   };
-  if (!document.querySelector('script[data-youtube-iframe-api]')) {
-    const script = document.createElement('script');
-    script.src = 'https://www.youtube.com/iframe_api';
-    script.async = true;
-    script.dataset.youtubeIframeApi = 'true';
-    document.head.append(script);
-  }
+  if (document.querySelector('script[data-youtube-iframe-api]')) return;
+  const script = document.createElement('script');
+  script.src = 'https://www.youtube.com/iframe_api';
+  script.async = true;
+  script.dataset.youtubeIframeApi = 'true';
+  script.onerror = () => showReelFallback('YouTube could not be loaded. Check your connection or open the showreel directly.');
+  document.head.append(script);
+}
+
+function showReelFallback(message) {
+  const wrap = document.querySelector('.reel-player-wrap');
+  if (!wrap) return;
+
+  const fallback = document.createElement('div');
+  fallback.className = 'reel-fallback';
+
+  const note = document.createElement('p');
+  note.textContent = message;
+
+  const link = document.createElement('a');
+  link.href = safeUrl($('hero-reel-link')?.href) || 'https://youtu.be/' + showreelVideoId;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.textContent = 'WATCH ON YOUTUBE ↗';
+
+  fallback.append(note, link);
+  wrap.replaceChildren(fallback);
+
+  $('reel-current-time').textContent = 'UNAVAILABLE';
+  $('reel-duration').textContent = '--:--';
+  ['reel-play', 'reel-progress', 'reel-mute', 'reel-volume'].forEach(id => {
+    const control = $(id);
+    if (control) control.disabled = true;
+  });
 }
 
 function createShowreelPlayer() {
@@ -206,9 +233,18 @@ function createShowreelPlayer() {
   if (!host || showreelFrame || !window.YT?.Player) return;
   showreelFrame = new YT.Player(host, {
     videoId: showreelVideoId,
-    playerVars: { controls: 0, rel: 0, modestbranding: 1, playsinline: 1, enablejsapi: 1 },
+    playerVars: {
+      controls: 0,
+      rel: 0,
+      playsinline: 1,
+      enablejsapi: 1,
+      ...(window.location.origin && window.location.origin !== 'null' ? { origin: window.location.origin } : {})
+    },
     events: {
       onReady: event => {
+        const iframe = event.target.getIframe();
+        iframe.title = 'MT VFX and Video Editing Showreel';
+        iframe.referrerPolicy = 'strict-origin-when-cross-origin';
         event.target.setVolume(Number($('reel-volume').value));
         reelDuration = event.target.getDuration() || 0;
         $('reel-duration').textContent = formatPlayerTime(reelDuration);
@@ -216,7 +252,15 @@ function createShowreelPlayer() {
       onStateChange: event => updateReelState(event.data),
       onError: event => {
         console.error('Showreel player error:', event.data);
-        $('reel-current-time').textContent = 'VIDEO ERROR';
+        const messages = {
+          2: 'The YouTube video link appears to be invalid.',
+          5: 'This video could not be played in the embedded player.',
+          100: 'This video is unavailable or private.',
+          101: 'The video owner has disabled playback on other websites.',
+          150: 'The video owner has disabled playback on other websites.',
+          153: 'YouTube could not verify this page for embedded playback.'
+        };
+        showReelFallback(messages[event.data] || 'The showreel could not be played here.');
       }
     }
   });
