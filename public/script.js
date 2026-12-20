@@ -13,7 +13,9 @@ let currentFilter = 'all';
 let modelRoot = null;
 let scene, camera, renderer, controls, wireMaterial;
 let currentView = 'solid';
-let cameraHome = null;\nlet showreelPlayer = null;\nlet showreelClock = null;
+let cameraHome = null;
+let showreelPlayer = null;
+let showreelClock = null;
 
 const $ = id => document.getElementById(id);
 const escapeText = value => String(value == null ? '' : value);
@@ -168,7 +170,8 @@ function applyProfile() {
     const info = sourceInfo(reel);
     const player = $('hero-reel-player');
     if (player && info.kind === 'youtube') player.src = info.embed + '?enablejsapi=1&controls=0&rel=0&modestbranding=1&playsinline=1&origin=' + encodeURIComponent(window.location.origin);
-    const reelLink = $('hero-reel-link');\n    if (reelLink) reelLink.href = reel;
+    const reelLink = $('hero-reel-link');
+    if (reelLink) reelLink.href = reel;
   }
 }
 
@@ -196,6 +199,11 @@ function setupShowreelPlayer() {
         const playing = event.data === window.YT.PlayerState.PLAYING;
         $('reel-play').innerHTML = playing ? '<span aria-hidden="true">Ⅱ</span>' : '<span aria-hidden="true">▶</span>';
         $('reel-play').setAttribute('aria-label', playing ? 'Pause video' : 'Play video');
+      },
+      onError: event => {
+        console.error('Showreel player error:', event.data);
+        $('reel-current-time').textContent = 'VIDEO ERROR';
+        $('reel-play').disabled = true;
       }
     }
   });
@@ -484,6 +492,7 @@ async function boot() {
     console.warn('Using fallback portfolio data:',error);
   }
   applyProfile();
+  setupShowreelControls();
   renderProjects();
   setupViewer();
   renderModelList();
