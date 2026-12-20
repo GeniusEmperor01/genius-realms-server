@@ -4,8 +4,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const DATA_PATH = new URL('./data/portfolio.json', window.location.href);
 const fallbackData = {
-  profile: {name:'Omojasola Solomon',email:'geniusomojasola@gmail.com',whatsapp:'2348119809701',youtube:'https://www.youtube.com/@geniusrealms',showreel:'https://youtu.be/N26Ws2EN-kw'},
-  projects: [{id:'creative-showreel',title:'Creative Showreel',category:'video',description:'A selection of creative work across editing, motion and visual effects.',url:'https://youtu.be/N26Ws2EN-kw'}],
+  profile: {name:'Omojasola Solomon',email:'geniusomojasola@gmail.com',whatsapp:'2348119809701',youtube:'https://www.youtube.com/@geniusrealms',showreel:'https://youtu.be/N2yVij9h-Y8'},
+  projects: [{id:'creative-showreel',title:'Creative Showreel',category:'video',description:'A selection of creative work across editing, motion and visual effects.',url:'https://youtu.be/N2yVij9h-Y8'}],
   models: [{id:'school-desk',title:'School Desk',description:'Interactive 3D model sample.',src:'3D%20Models/School%20Desk.glb'}]
 };
 let portfolio = fallbackData;
@@ -182,67 +182,15 @@ function applyProfile() {
 function setupShowreelPlayer() {
   const host = $('hero-reel-player');
   if (!host || showreelFrame) return;
-  const frame = document.createElement('iframe');
-  frame.title = 'Genius Realms creative showreel on YouTube';
-  frame.src = 'https://www.youtube.com/embed/' + encodeURIComponent(showreelVideoId) + '?controls=1&rel=0&playsinline=1';
-  frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-  frame.allowFullscreen = true;
-  frame.referrerPolicy = 'strict-origin-when-cross-origin';
-  frame.style.cssText = 'width:100%;height:100%;display:block;border:0;position:relative;z-index:2';
-  host.replaceChildren(frame);
-  showreelFrame = frame;
-}
-
-function sendReelCommand(func, args = []) {
-  if (!showreelFrame?.contentWindow) return;
-  showreelFrame.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
-}
-
-function handleReelMessage(event) {
-  if (!showreelFrame || event.source !== showreelFrame.contentWindow) return;
-  let data = event.data;
-  if (typeof data === 'string') { try { data = JSON.parse(data); } catch { return; } }
-  if (!data || typeof data !== 'object') return;
-  if (data.event === 'onReady') {
-    sendReelCommand('setVolume', [Number($('reel-volume').value)]);
-    sendReelCommand('getDuration');
-  }
-  if (data.event === 'onStateChange') updateReelState(Number(data.info));
-  if (data.event === 'onError') {
-    console.error('Showreel player error:', data.info);
-    $('reel-current-time').textContent = 'VIDEO ERROR';
-  }
-  if (data.event === 'infoDelivery' && data.info) {
-    const info = data.info;
-    if (Number.isFinite(info.duration) && info.duration > 0) reelDuration = info.duration;
-    if (Number.isFinite(info.currentTime)) reelCurrentTime = info.currentTime;
-    if (Number.isFinite(info.playerState)) updateReelState(info.playerState);
-    if (typeof info.muted === 'boolean') reelMuted = info.muted;
-    $('reel-current-time').textContent = formatPlayerTime(reelCurrentTime);
-    $('reel-duration').textContent = formatPlayerTime(reelDuration);
-    if (!$('reel-progress').matches(':active') && reelDuration) $('reel-progress').value = Math.round(reelCurrentTime / reelDuration * 1000);
-    $('reel-mute').textContent = reelMuted ? '×' : '♫';
-  }
-}
-
-function updateReelState(state) {
-  reelPlayerState = state;
-  const playing = state === 1;
-  $('reel-play').innerHTML = playing ? '<span aria-hidden="true">Ⅱ</span>' : '<span aria-hidden="true">▶</span>';
-  $('reel-play').setAttribute('aria-label', playing ? 'Pause video' : 'Play video');
-}
-
-function formatPlayerTime(seconds) {
-  const value = Math.max(0, Math.floor(Number(seconds) || 0));
-  return Math.floor(value / 60) + ':' + String(value % 60).padStart(2,'0');
+  loadYouTubeApi();
 }
 
 function loadYouTubeApi() {
-  if (window.YT && window.YT.Player) { setupShowreelPlayer(); return; }
+  if (window.YT && window.YT.Player) { createShowreelPlayer(); return; }
   const previous = window.onYouTubeIframeAPIReady;
   window.onYouTubeIframeAPIReady = () => {
     if (typeof previous === 'function') previous();
-    setupShowreelPlayer();
+    createShowreelPlayer();
   };
   if (!document.querySelector('script[data-youtube-iframe-api]')) {
     const script = document.createElement('script');
@@ -253,7 +201,86 @@ function loadYouTubeApi() {
   }
 }
 
+function createShowreelPlayer() {
+  const host = $('hero-reel-player');
+  if (!host || showreelFrame || !window.YT?.Player) return;
+  showreelFrame = new YT.Player(host, {
+    videoId: showreelVideoId,
+    playerVars: { controls: 0, rel: 0, modestbranding: 1, playsinline: 1, enablejsapi: 1 },
+    events: {
+      onReady: event => {
+        event.target.setVolume(Number($('reel-volume').value));
+        reelDuration = event.target.getDuration() || 0;
+        $('reel-duration').textContent = formatPlayerTime(reelDuration);
+      },
+      onStateChange: event => updateReelState(event.data),
+      onError: event => {
+        console.error('Showreel player error:', event.data);
+        $('reel-current-time').textContent = 'VIDEO ERROR';
+      }
+    }
+  });
+  if (showreelClock) clearInterval(showreelClock);
+  showreelClock = setInterval(() => {
+    if (!showreelFrame || typeof showreelFrame.getCurrentTime !== 'function') return;
+    reelDuration = showreelFrame.getDuration() || reelDuration;
+    reelCurrentTime = showreelFrame.getCurrentTime() || 0;
+    $('reel-current-time').textContent = formatPlayerTime(reelCurrentTime);
+    $('reel-duration').textContent = formatPlayerTime(reelDuration);
+    if (!$('reel-progress').matches(':active') && reelDuration) {
+      $('reel-progress').value = Math.round(reelCurrentTime / reelDuration * 1000);
+    }
+  }, 500);
+}
+
+function updateReelState(state) {
+  reelPlayerState = state;
+  const playing = state === YT.PlayerState.PLAYING;
+  $('reel-play').innerHTML = playing ? '<span aria-hidden="true">Ⅱ</span>' : '<span aria-hidden="true">▶</span>';
+  $('reel-play').setAttribute('aria-label', playing ? 'Pause video' : 'Play video');
+}
+
+function formatPlayerTime(seconds) {
+  const value = Math.max(0, Math.floor(Number(seconds) || 0));
+  return Math.floor(value / 60) + ':' + String(value % 60).padStart(2,'0');
+}
+
 function setupShowreelControls() {
+  $('reel-play').addEventListener('click', () => {
+    if (!showreelFrame) return;
+    if (reelPlayerState === YT.PlayerState.PLAYING) showreelFrame.pauseVideo();
+    else showreelFrame.playVideo();
+  });
+  $('reel-progress').addEventListener('input', event => {
+    const time = Number(event.target.value) / 1000 * reelDuration;
+    $('reel-current-time').textContent = formatPlayerTime(time);
+  });
+  $('reel-progress').addEventListener('change', event => {
+    if (showreelFrame && reelDuration) showreelFrame.seekTo(Number(event.target.value) / 1000 * reelDuration, true);
+  });
+  $('reel-volume').addEventListener('input', event => {
+    if (!showreelFrame) return;
+    const volume = Number(event.target.value);
+    showreelFrame.setVolume(volume);
+    if (volume > 0) showreelFrame.unMute();
+    else showreelFrame.mute();
+    reelMuted = volume === 0;
+    $('reel-mute').textContent = reelMuted ? '×' : '♫';
+  });
+  $('reel-mute').addEventListener('click', () => {
+    if (!showreelFrame) return;
+    if (reelMuted) {
+      showreelFrame.unMute();
+      showreelFrame.setVolume(Number($('reel-volume').value) || 85);
+    } else showreelFrame.mute();
+    reelMuted = !reelMuted;
+    $('reel-mute').textContent = reelMuted ? '×' : '♫';
+  });
+  $('reel-fullscreen').addEventListener('click', () => {
+    const wrap = $('hero-reel-card');
+    if (document.fullscreenElement) document.exitFullscreen?.();
+    else wrap.requestFullscreen?.();
+  });
   setupShowreelPlayer();
 }
 
