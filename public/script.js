@@ -15,6 +15,7 @@ let scene, camera, renderer, controls, wireMaterial;
 let currentView = 'solid';
 let cameraHome = null;
 let showreelPlayer = null;
+let showreelVideoId = 'N26Ws2EN-kw';
 let showreelClock = null;
 
 const $ = id => document.getElementById(id);
@@ -168,8 +169,7 @@ function applyProfile() {
   const reel = safeUrl(profile.showreel || fallbackData.profile.showreel);
   if (reel) {
     const info = sourceInfo(reel);
-    const player = $('hero-reel-player');
-    if (player && info.kind === 'youtube') player.src = info.embed + '?enablejsapi=1&controls=0&rel=0&modestbranding=1&playsinline=1&origin=' + encodeURIComponent(window.location.origin);
+    if (info.kind === 'youtube') showreelVideoId = youtubeId(reel) || showreelVideoId;
     const reelLink = $('hero-reel-link');
     if (reelLink) reelLink.href = reel;
   }
@@ -180,11 +180,17 @@ function setupShowreelPlayer() {
   if (!frame || !window.YT) return;
   if (showreelPlayer) return;
   showreelPlayer = new window.YT.Player(frame, {
+    videoId: showreelVideoId,
+    playerVars: { autoplay: 0, controls: 0, rel: 0, modestbranding: 1, playsinline: 1, origin: window.location.origin, enablejsapi: 1 },
     events: {
       onReady: event => {
         const duration = event.target.getDuration() || 0;
         $('reel-duration').textContent = formatPlayerTime(duration);
         event.target.setVolume(Number($('reel-volume').value));
+        const iframe = event.target.getIframe();
+        iframe.style.width = '100%';
+        iframe.style.height = '100%';
+        iframe.style.border = '0';
         if (showreelClock) clearInterval(showreelClock);
         showreelClock = setInterval(() => {
           if (!showreelPlayer || typeof showreelPlayer.getCurrentTime !== 'function') return;
