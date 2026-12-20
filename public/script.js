@@ -472,6 +472,33 @@ function setupModal() {
   window.addEventListener('keydown',event => { if (event.key === 'Escape') closeProject(); });
 }
 
+function setupContactForm() {
+  const form = $('contact-form');
+  if (!form) return;
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    const values = new FormData(form);
+    const recipient = 'geniusomojasola@gmail.com';
+    const subject = 'Project inquiry: ' + values.get('service');
+    const body = [
+      'Hello Genius Realms,',
+      '',
+      'I would like to discuss a project.',
+      '',
+      'Name: ' + values.get('name'),
+      'Email: ' + values.get('email'),
+      'Service: ' + values.get('service'),
+      'Budget: ' + values.get('budget'),
+      '',
+      'Project details:',
+      values.get('message')
+    ].join('\\n');
+    $('contact-form-status').textContent = 'Opening your email app with the inquiry prepared…';
+    window.location.href = 'mailto:' + recipient + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  });
+}
+
 function setupMobileNav() {
   const toggle = $('menu-toggle');
   const nav = $('main-nav');
@@ -525,6 +552,7 @@ async function boot() {
   }
   applyProfile();
   setupShowreelControls();
+  setupContactForm();
   renderProjects();
   setupViewer();
   renderModelList();
