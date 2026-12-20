@@ -183,33 +183,14 @@ function setupShowreelPlayer() {
   const host = $('hero-reel-player');
   if (!host || showreelFrame) return;
   const frame = document.createElement('iframe');
-  frame.title = 'Genius Realms creative showreel';
-  frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(showreelVideoId) + '?enablejsapi=1&controls=0&rel=0&modestbranding=1&playsinline=1&origin=' + encodeURIComponent(window.location.origin);
+  frame.title = 'Genius Realms creative showreel on YouTube';
+  frame.src = 'https://www.youtube.com/embed/' + encodeURIComponent(showreelVideoId) + '?controls=1&rel=0&playsinline=1';
   frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
   frame.allowFullscreen = true;
   frame.referrerPolicy = 'strict-origin-when-cross-origin';
   frame.style.cssText = 'width:100%;height:100%;display:block;border:0;position:relative;z-index:2';
   host.replaceChildren(frame);
   showreelFrame = frame;
-  frame.addEventListener('load', () => {
-    sendReelCommand('addEventListener', ['onReady']);
-    sendReelCommand('addEventListener', ['onStateChange']);
-    sendReelCommand('addEventListener', ['onError']);
-    sendReelCommand('addEventListener', ['onPlaybackQualityChange']);
-    sendReelCommand('addEventListener', ['onPlaybackRateChange']);
-    sendReelCommand('addEventListener', ['onApiChange']);
-    sendReelCommand('setVolume', [Number($('reel-volume').value)]);
-    sendReelCommand('getDuration');
-    sendReelCommand('getCurrentTime');
-  });
-  window.addEventListener('message', handleReelMessage);
-  if (showreelClock) clearInterval(showreelClock);
-  showreelClock = setInterval(() => {
-    if (!showreelFrame) return;
-    sendReelCommand('getDuration');
-    sendReelCommand('getCurrentTime');
-    sendReelCommand('getPlayerState');
-  }, 500);
 }
 
 function sendReelCommand(func, args = []) {
@@ -273,36 +254,6 @@ function loadYouTubeApi() {
 }
 
 function setupShowreelControls() {
-  $('reel-play').addEventListener('click', () => {
-    if (!showreelFrame) return;
-    if (reelPlayerState === 1) sendReelCommand('pauseVideo');
-    else sendReelCommand('playVideo');
-  });
-  $('reel-progress').addEventListener('input', event => {
-    const time = Number(event.target.value) / 1000 * reelDuration;
-    $('reel-current-time').textContent = formatPlayerTime(time);
-  });
-  $('reel-progress').addEventListener('change', event => {
-    if (reelDuration) sendReelCommand('seekTo', [Number(event.target.value) / 1000 * reelDuration, true]);
-  });
-  $('reel-volume').addEventListener('input', event => {
-    const volume = Number(event.target.value);
-    sendReelCommand('setVolume', [volume]);
-    if (volume > 0) sendReelCommand('unMute');
-    else sendReelCommand('mute');
-    $('reel-mute').textContent = volume > 0 ? '♫' : '×';
-  });
-  $('reel-mute').addEventListener('click', () => {
-    if (reelMuted) sendReelCommand('unMute');
-    else sendReelCommand('mute');
-    reelMuted = !reelMuted;
-    $('reel-mute').textContent = reelMuted ? '×' : '♫';
-  });
-  $('reel-fullscreen').addEventListener('click', () => {
-    const wrap = $('hero-reel-card');
-    if (document.fullscreenElement) document.exitFullscreen?.();
-    else wrap.requestFullscreen?.();
-  });
   setupShowreelPlayer();
 }
 
@@ -475,27 +426,44 @@ function setupModal() {
 function setupContactForm() {
   const form = $('contact-form');
   if (!form) return;
-  form.addEventListener('submit', event => {
+  form.addEventListener('submit', async event => {
     event.preventDefault();
     if (!form.reportValidity()) return;
+    const submit = form.querySelector('button[type="submit"]');
+    const status = $('contact-form-status');
     const values = new FormData(form);
-    const recipient = 'geniusomojasola@gmail.com';
-    const subject = 'Project inquiry: ' + values.get('service');
-    const body = [
-      'Hello Genius Realms,',
-      '',
-      'I would like to discuss a project.',
-      '',
-      'Name: ' + values.get('name'),
-      'Email: ' + values.get('email'),
-      'Service: ' + values.get('service'),
-      'Budget: ' + values.get('budget'),
-      '',
-      'Project details:',
-      values.get('message')
-    ].join('\\n');
-    $('contact-form-status').textContent = 'Opening your email app with the inquiry prepared…';
-    window.location.href = 'mailto:' + recipient + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    const payload = new FormData();
+    payload.append('name', values.get('name'));
+    payload.append('email', values.get('email'));
+    payload.append('service', values.get('service'));
+    payload.append('budget', values.get('budget') || 'Not specified');
+    payload.append('message', values.get('message'));
+    payload.append('_subject', 'New Genius Realms project inquiry: ' + values.get('service'));
+    payload.append('_template', 'table');
+    payload.append('_captcha', 'true');
+    payload.append('_honey', values.get('_honey') || '');
+    submit.disabled = true;
+    submit.innerHTML = 'Sending…';
+    status.textContent = 'Sending your inquiry securely…';
+    try {
+      const response = await fetch('https://formsubmit.co/ajax/geniusomojasola@gmail.com', {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        body: payload
+      });
+      const result = await response.json();
+      if (!response.ok || result.success !== 'true' && result.success !== true) {
+        throw new Error(result.message || 'The form service could not accept the message.');
+      }
+      form.reset();
+      status.textContent = 'Message sent. Thanks for reaching out. I will get back to you soon.';
+    } catch (error) {
+      console.error('Contact form submission failed:', error);
+      status.textContent = 'Could not send right now. Please email geniusomojasola@gmail.com or use WhatsApp below.';
+    } finally {
+      submit.disabled = false;
+      submit.innerHTML = 'Send inquiry <span>↗</span>';
+    }
   });
 }
 
