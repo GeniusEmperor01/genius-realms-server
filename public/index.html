@@ -36,14 +36,22 @@
         <p class="hero-intro">I'm <strong>Omojasola Solomon</strong> — a multidisciplinary creator building games, shaping 3D worlds and cutting visuals that make people stop scrolling.</p>
         <div class="hero-actions">
           <a class="button button-gold" href="#work">Explore the work <span>↘</span></a>
-          <a class="text-link" id="hero-reel-link" href="https://youtu.be/N26Ws2EN-kw?si=d98FVFOGclSC5PA4" target="_blank" rel="noreferrer">Watch the showreel <span>↗</span></a>
+          <a class="text-link" id="hero-reel-link" href="https://youtu.be/N2yVij9h-Y8?si=d98FVFOGclSC5PA4" target="_blank" rel="noreferrer">Watch the showreel <span>↗</span></a>
         </div>
         <div class="hero-footnote"><span>01 / CREATIVE PRACTICE</span><span>BUILT WITH INTENTION.</span></div>
       </div>
       <div class="hero-reel" id="hero-reel-card">
         <div class="reel-image-wrap reel-player-wrap"><div id="hero-reel-player" class="reel-player-host" aria-label="Showreel video player"></div></div>
-
-        <div class="reel-caption"><span><small>FEATURED FILM / YOUTUBE PLAYER</small><strong>MT VFX &amp; Video Editing Showreel</strong></span><span class="reel-arrow">↗</span></div>
+        <div class="reel-controls" id="reel-controls" aria-label="Showreel controls">
+          <button class="reel-control-button" id="reel-play" type="button" aria-label="Play video"><span class="reel-play-icon">▶</span></button>
+          <span class="reel-time" id="reel-current-time">0:00</span>
+          <input class="reel-progress" id="reel-progress" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek video">
+          <span class="reel-time" id="reel-duration">0:00</span>
+          <button class="reel-control-button" id="reel-mute" type="button" aria-label="Mute video">♫</button>
+          <input class="reel-volume" id="reel-volume" type="range" min="0" max="100" value="85" aria-label="Volume">
+          <button class="reel-control-button reel-fullscreen" id="reel-fullscreen" type="button" aria-label="Fullscreen">⛶</button>
+        </div>
+        <div class="reel-caption"><span><small>FEATURED FILM / PLAY ON SITE</small><strong>MT VFX &amp; Video Editing Showreel</strong></span><span class="reel-arrow">↗</span></div>
         <span class="reel-index">GR / 001</span>
       </div>
       <div class="hero-index">PORTFOLIO — 2026</div>
