@@ -164,9 +164,12 @@ function applyProfile() {
   if (profile.youtube) $('contact-youtube').href = safeUrl(profile.youtube) || '#';
   if (profile.whatsapp) $('contact-whatsapp').href = 'https://wa.me/' + String(profile.whatsapp).replace(/\D/g,'');
   const reel = safeUrl(profile.showreel || fallbackData.profile.showreel);
-  if (reel) { $('hero-reel-card').href = reel; $('hero-reel-link').href = reel; }
-  const reelInfo = sourceInfo(profile.showreel || fallbackData.profile.showreel);
-  if (reelInfo.thumbnail) $('hero-reel-image').src = reelInfo.thumbnail;
+  if (reel) {
+    const info = sourceInfo(reel);
+    const player = $('hero-reel-player');
+    if (player && info.kind === 'youtube') player.src = info.embed + '?rel=0&modestbranding=1';
+    $('hero-reel-link').href = reel;
+  }
 }
 
 function setupFilters() {
@@ -345,6 +348,38 @@ function setupMobileNav() {
   nav.querySelectorAll('a').forEach(link => link.addEventListener('click',() => { nav.classList.remove('open'); toggle.setAttribute('aria-expanded','false'); }));
 }
 
+
+function setupMotion() {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const targets = document.querySelectorAll('.reveal-section, .project-card, .model-workspace, .contact-inner');
+  if (!reduceMotion && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {threshold:0.12,rootMargin:'0px 0px -35px 0px'});
+    targets.forEach((target,index) => {
+      if (target.classList.contains('project-card')) target.style.setProperty('--reveal-delay', (index % 4) * 85 + 'ms');
+      observer.observe(target);
+    });
+  } else targets.forEach(target => target.classList.add('is-visible'));
+  if (!reduceMotion && window.matchMedia('(pointer:fine)').matches) {
+    let queued = false;
+    window.addEventListener('pointermove', event => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        document.documentElement.style.setProperty('--pointer-x', event.clientX + 'px');
+        document.documentElement.style.setProperty('--pointer-y', event.clientY + 'px');
+        queued = false;
+      });
+    }, {passive:true});
+  }
+}
+
 async function boot() {
   try {
     const response = await fetch(DATA_PATH.href + '?v=' + Date.now(),{cache:'no-store'});
@@ -361,6 +396,7 @@ async function boot() {
   setupFilters();
   setupModal();
   setupMobileNav();
+  setupMotion();
 }
 
 boot();
