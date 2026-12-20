@@ -432,24 +432,25 @@ function setupContactForm() {
     const submit = form.querySelector('button[type="submit"]');
     const status = $('contact-form-status');
     const values = new FormData(form);
-    const payload = new FormData();
-    payload.append('name', values.get('name'));
-    payload.append('email', values.get('email'));
-    payload.append('service', values.get('service'));
-    payload.append('budget', values.get('budget') || 'Not specified');
-    payload.append('message', values.get('message'));
-    payload.append('_subject', 'New Genius Realms project inquiry: ' + values.get('service'));
-    payload.append('_template', 'table');
-    payload.append('_captcha', 'true');
-    payload.append('_honey', values.get('_honey') || '');
+    const payload = {
+      name: values.get('name'),
+      email: values.get('email'),
+      _replyto: values.get('email'),
+      service: values.get('service'),
+      budget: values.get('budget') || 'Not specified',
+      message: values.get('message'),
+      _subject: 'New Genius Realms project inquiry: ' + values.get('service'),
+      _template: 'table',
+      _honey: values.get('_honey') || ''
+    };
     submit.disabled = true;
     submit.innerHTML = 'Sending…';
     status.textContent = 'Sending your inquiry securely…';
     try {
       const response = await fetch('https://formsubmit.co/ajax/geniusomojasola@gmail.com', {
         method: 'POST',
-        headers: { 'Accept': 'application/json' },
-        body: payload
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(payload)
       });
       const result = await response.json();
       if (!response.ok || result.success !== 'true' && result.success !== true) {
