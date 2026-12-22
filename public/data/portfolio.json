@@ -31,6 +31,13 @@
       "title": "GameReady-Barrel",
       "description": "GameReady Model Sample",
       "src": "3D%20Models/BARREL.glb"
+    },
+
+    {
+      "id": "bike",
+      "title": "Bike",
+      "description": "3D model sample · GLB",
+      "src": "3D%20Models/Bike.glb"
     }
   ]
 }
