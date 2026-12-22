@@ -24,6 +24,11 @@
       "title": "School Desk",
       "description": "3D model sample · GLB",
       "src": "3D%20Models/School%20Desk.glb"
+
+      "id": "barrel"
+      "title": "GameReady-Barrel"
+      "description": "GameReady Model Sample"
+      "src": "3D%20Models/BARREL.glb"
     }
   ]
 }
