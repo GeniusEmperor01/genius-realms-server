@@ -87,3 +87,92 @@ body{background:var(--bg);color:var(--ink)}
 /* Keep the original layout; only soften motion and visual effects. */
 .project-card,.hero-art-core,.button-gold{transition-duration:.25s}
 @media(prefers-reduced-motion:reduce){.hero-art-core{animation:none}}
+
+
+/* -------------------------------------------------------
+   ART-DIRECTED RESKIN
+   Keep the existing layout and section geometry.
+   Remove repeated AI-template visual conventions.
+-------------------------------------------------------- */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;450;500;550;600;650;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --bg:#090a0a;
+  --panel:#101211;
+  --panel2:#151816;
+  --ink:#e9e8e2;
+  --muted:#aaa99f;
+  --dim:#777970;
+  --gold:#b89b62;
+  --gold2:#c9b17f;
+  --line:rgba(184,155,98,.23);
+  --softline:rgba(233,232,226,.12);
+  --sans:'IBM Plex Sans',Arial,sans-serif;
+}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink)}
+/* A real typographic system instead of one trendy display font everywhere. */
+.brand-name,.hero-panel h1,.showreel-heading h2,.section-heading h2,.about-top h2,.contact-heading h2,.modal-copy h3{
+  font-family:'IBM Plex Sans',Arial,sans-serif;
+  font-weight:500;
+  letter-spacing:-.055em;
+}
+.hero-panel h1{letter-spacing:-.075em;font-weight:500}
+.hero-panel h1 em,.showreel-heading h2 em,.section-heading h2 em,.about-top h2 em,.contact-heading h2 em{
+  color:inherit;
+  font-style:normal;
+  font-weight:500;
+}
+.hero-kicker,.eyebrow,.announcement,.hero-bottom,.hero-art-caption,.reel-caption,.project-type,.project-number,.viewer-toolbar,.viewer-foot,.sidebar-head,.viewer-status,.viewer-controls-hint,.contact-direct-label,.contact-form-top,.site-footer{
+  font-family:'IBM Plex Mono',monospace;
+  letter-spacing:.035em;
+}
+/* The floating atom/orbit motif was decorative rather than personal. Keep its
+   reserved space so the page geometry stays the same, but remove the motif. */
+.hero-art-glow,.hero-art-ring,.hero-art-core{display:none!important}
+.hero-art{isolation:auto;background:none;box-shadow:none}
+.hero-art::before{content:"";position:absolute;left:50%;top:50%;width:72px;height:1px;transform:translate(-50%,-50%);background:var(--gold);opacity:.8}
+.hero-art-caption{color:#8d8b80;font-size:9px;letter-spacing:.12em}
+/* Remove default AI scroll choreography and floating glass effects. */
+.reveal-section,.reveal-section.is-visible,.project-card,.project-card.is-visible{
+  opacity:1!important;transform:none!important;transition:none!important;
+}
+.site-header{background:#090a0a;border-bottom:1px solid var(--softline);backdrop-filter:none}
+.modal-backdrop{backdrop-filter:none;background:rgba(0,0,0,.9)}
+/* Avoid glows, radial gradients and artificial depth. Let the actual work carry colour. */
+.reel-frame{box-shadow:none}
+.project-placeholder{background:#151714;color:#c9b17f}
+.model-viewport{background:#101210}
+.contact-section{background:#101210}
+.hero-art-glow{filter:none}
+.hero-art-core{box-shadow:none;animation:none}
+.project-image img{filter:none}
+.project-card:hover .project-image img{filter:none}
+.button-gold{box-shadow:none;border-radius:0}
+.filter-button,.mode-button,.reset-view,.contact-form input,.contact-form select,.contact-form textarea,.contact-form,.project-image,.model-workspace,.modal-dialog{border-radius:0}
+.contact-form{box-shadow:none}
+.contact-form input,.contact-form select,.contact-form textarea{box-shadow:none}
+.project-type{border-radius:0;backdrop-filter:none}
+.main-nav .nav-contact{border-radius:0}
+.button{border-radius:0}
+.project-image{border-color:rgba(233,232,226,.13)}
+.model-workspace{border-color:rgba(233,232,226,.13)}
+.viewer-column{border-color:rgba(233,232,226,.13)}
+.model-item,.model-item:hover,.model-item.active{border-radius:0;box-shadow:none}
+.capability-list span{border-radius:0}
+.contact-form input:focus,.contact-form select:focus,.contact-form textarea:focus{box-shadow:none}
+/* Gold is an accent, not a word-highlighting effect on every headline. */
+.brand-mark{background:var(--gold);color:#10100e}
+.availability-dot,.viewer-live{background:var(--gold)}
+.button-gold{background:var(--gold);color:#11110e}
+.button-gold:hover{background:var(--gold2)}
+.text-link:hover,.main-nav a:hover,.contact-links a:hover{color:var(--gold2)}
+.filter-button:hover,.filter-button.active,.mode-button.active{border-color:var(--gold);color:var(--gold2)}
+/* Keep labels useful, but stop making every section heading wear the same tiny,
+   widely tracked "AI template" eyebrow. */
+.eyebrow{font-size:9px;letter-spacing:.06em;font-weight:500;color:#a6a398}
+.hero-kicker{font-size:10px;letter-spacing:.06em;font-weight:500}
+.announcement{letter-spacing:.06em}
+.hero-bottom,.reel-caption,.site-footer{letter-spacing:.04em}
+@media(prefers-reduced-motion:reduce){
+  .reveal-section,.project-card{opacity:1!important;transform:none!important;transition:none!important}
+}
