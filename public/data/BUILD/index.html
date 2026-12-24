@@ -167,10 +167,12 @@
             loadingContainer.style.display = "none";
           }
         }).then((unityInstance) => {
-                document.querySelector("#unity-fullscreen-button").onclick = () => {
-                  unityInstance.SetFullscreen(1);
-                };
-
+                // The default Unity footer/fullscreen button was removed.
+                // Fullscreen is controlled by the Genius Realms player page.
+                const unityFullscreenButton = document.querySelector("#unity-fullscreen-button");
+                if (unityFullscreenButton) {
+                  unityFullscreenButton.onclick = () => unityInstance.SetFullscreen(1);
+                }
               }).catch((message) => {
                 alert(message);
               });
