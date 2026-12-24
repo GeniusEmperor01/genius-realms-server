@@ -16,6 +16,16 @@
       "url": "https://youtu.be/N2yVij9h-Y8",
       "thumbnail": "",
       "featured": true
+    },
+    {
+      "id": "hovercraft-racing",
+      "title": "Hovercraft Racing",
+      "category": "gamedev",
+      "description": "A playable Unity WebGL racing experience. Jump in, take the track and set your fastest time.",
+      "url": "./data/BUILD/index.html",
+      "embedUrl": "./data/BUILD/index.html",
+      "thumbnail": "",
+      "featured": true
     }
   ],
   "models": [
@@ -25,14 +35,12 @@
       "description": "3D model sample · GLB",
       "src": "3D%20Models/School%20Desk.glb"
     },
-
     {
       "id": "barrel",
       "title": "GameReady-Barrel",
       "description": "GameReady Model Sample",
       "src": "3D%20Models/BARREL.glb"
     },
-
     {
       "id": "bike",
       "title": "Bike",
