@@ -269,9 +269,9 @@ body{font-family:var(--sans);background:var(--bg);color:var(--ink)}
 
 /* Scroll-scrubbed headset footage behind the hero headline */
 .hero-panel{isolation:isolate}
-.hero-headset-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 48%;z-index:0;opacity:.48;pointer-events:none}
+.hero-headset-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 48%;z-index:0;opacity:.76;filter:blur(2.5px) brightness(1.18);transform:scale(1.025);pointer-events:none}
 .hero-video-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(9,10,10,.88) 0%,rgba(9,10,10,.54) 48%,rgba(9,10,10,.82) 100%),linear-gradient(0deg,#090a0a 0%,rgba(9,10,10,.12) 45%,rgba(9,10,10,.5) 100%)}
 .hero-panel>*:not(.hero-headset-video):not(.hero-video-shade){position:relative;z-index:2}
 .hero-panel h1{text-shadow:0 2px 28px rgba(0,0,0,.38)}
-@media(max-width:560px){.hero-headset-video{object-position:56% center;opacity:.38}.hero-video-shade{background:linear-gradient(90deg,rgba(9,10,10,.76),rgba(9,10,10,.58)),linear-gradient(0deg,#090a0a,transparent 70%)}}
-@media(prefers-reduced-motion:reduce){.hero-headset-video{opacity:.22}}
+@media(max-width:560px){.hero-headset-video{object-position:56% center;opacity:.66;filter:blur(2px) brightness(1.14)}.hero-video-shade{background:linear-gradient(90deg,rgba(9,10,10,.76),rgba(9,10,10,.58)),linear-gradient(0deg,#090a0a,transparent 70%)}}
+@media(prefers-reduced-motion:reduce){.hero-headset-video{opacity:.5;filter:blur(2.5px) brightness(1.12)}}
