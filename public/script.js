@@ -652,6 +652,53 @@ function setupMobileNav() {
 }
 
 
+function setupScrollHeadsetVideo() {
+  const video = $('hero-headset-video');
+  const hero = document.querySelector('.hero-panel');
+  if (!video || !hero) return;
+
+  const startTime = 1;
+  const endTime = 5;
+  let duration = endTime - startTime;
+  let frameQueued = false;
+
+  const seekFromScroll = () => {
+    frameQueued = false;
+    if (!Number.isFinite(video.duration) || video.readyState < 1) return;
+
+    const rect = hero.getBoundingClientRect();
+    const scrollRange = Math.max(1, hero.offsetHeight);
+    const progress = Math.min(1, Math.max(0, -rect.top / scrollRange));
+    const targetTime = startTime + progress * duration;
+
+    if (Math.abs(video.currentTime - targetTime) > 0.035) {
+      try { video.currentTime = targetTime; } catch (error) { /* metadata/seek not ready yet */ }
+    }
+  };
+
+  const queueSeek = () => {
+    if (frameQueued) return;
+    frameQueued = true;
+    requestAnimationFrame(seekFromScroll);
+  };
+
+  video.pause();
+  video.addEventListener('loadedmetadata', () => {
+    duration = Math.max(0, Math.min(endTime, video.duration) - startTime);
+    video.currentTime = startTime;
+    queueSeek();
+  }, {once:true});
+  video.addEventListener('timeupdate', () => {
+    if (video.currentTime > endTime) {
+      video.pause();
+      video.currentTime = endTime;
+    }
+  });
+  window.addEventListener('scroll', queueSeek, {passive:true});
+  window.addEventListener('resize', queueSeek);
+  queueSeek();
+}
+
 function setupMotion() {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const targets = document.querySelectorAll('.reveal-section, .project-card, .model-workspace, .contact-inner');
@@ -702,6 +749,7 @@ async function boot() {
   setupModal();
   setupMobileNav();
   setupMotion();
+  setupScrollHeadsetVideo();
 }
 
 boot();
