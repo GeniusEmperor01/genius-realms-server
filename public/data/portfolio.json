@@ -22,7 +22,7 @@
       "title": "Hovercraft Racing",
       "category": "gamedev",
       "description": "A playable Unity WebGL racing experience. Jump in, take the track and set your fastest time.",
-      "url": "./data/BUILD/index.html",
+      "url": "./game.html",
       "embedUrl": "./data/BUILD/index.html",
       "thumbnail": "",
       "featured": true
