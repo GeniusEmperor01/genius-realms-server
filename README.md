@@ -28,17 +28,27 @@ YouTube links and Google Drive file links are embedded in the project viewer. Fo
 
 The website loads GLB files into a Three.js viewer with orbit, zoom and pan controls. Visitors can switch between shaded materials (**Solid**) and a gold mesh **Wireframe** view.
 
-## Add a playable Unity Web game
+## Play the Unity hovercraft racing game
 
-1. In Unity Hub, make sure the matching Unity Editor installation has **Web Build Support** installed.
-2. Open the project. In Unity 6, use **File → Build Profiles → Web**, switch platform to Web, and build. Keep the complete build output together; do not move or rename files inside it.
-3. Test the build locally using a web server. Unity Web builds should not be tested by opening the generated HTML file directly from disk.
-4. Host the complete Web build on an HTML5 game host such as itch.io. On itch.io, create a project with **Kind of project: HTML**, upload a ZIP whose root contains Unity's generated `index.html`, then set the embed option to **Embed in page**.
-5. Copy the URL from the generated embed iframe's `src` attribute.
-6. Open `/admin.html` on Genius Realms. Add a project under **Game development**, paste the public project page URL in the project link field, and paste the iframe `src` into **Playable Unity Web Game Embed URL**.
-7. Export or copy the updated JSON and commit it to `public/data/portfolio.json`. The game card opens an interactive player inside the portfolio, with fullscreen support.
+The portfolio includes a playable game project under **Game development**. Its project entry is stored in `public/data/portfolio.json` and opens the local Unity build at `public/data/BUILD/index.html` inside the site's wide game viewer.
 
-Keep Web builds lean: visitors must download the game before playing. Unity's Web build has browser and performance limitations compared with a native desktop build. See the [Unity Web platform documentation](https://docs.unity.com/en-us/engine/6000.7/manual/platform-specific/webgl/intro/gettingstarted) and [itch.io HTML5 upload guide](https://itch.io/docs/creators/html5).
+Keep the complete Unity build together in `public/data/BUILD/`. Do not rename the generated loader, data, framework, or WebAssembly files.
+
+### GitHub Pages compression requirement
+
+GitHub Pages does not let this repository configure arbitrary response headers such as `Content-Encoding: br`. The current build uses Brotli-compressed `.br` files, so GitHub Pages will not serve it correctly as-is.
+
+For this hosting setup, rebuild the Unity Web build with **Compression Format: Disabled** in Player Settings → Publishing Settings. The output should contain uncompressed files such as:
+
+- `Build/BUILD.data`
+- `Build/BUILD.framework.js`
+- `Build/BUILD.wasm`
+
+Unity's generated `index.html` should reference those filenames (without the `.br` suffix). Replace the contents of `public/data/BUILD/` with that complete new build, then commit. Test through the deployed HTTPS Pages URL, not by opening the HTML file directly from disk.
+
+### Leaderboard
+
+The public site is deployed as static GitHub Pages content. A persistent global leaderboard needs a separately hosted API and database, plus a Unity-side submission call when a race finishes. The existing Express/MongoDB code is not run by GitHub Pages; it must be deployed as a backend before the leaderboard can store and retrieve scores.
 
 ## Important hosting note
 
