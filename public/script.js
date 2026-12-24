@@ -284,7 +284,15 @@ function applyProfile() {
 function setupShowreelPlayer() {
   const host = $('hero-reel-player');
   if (!host || showreelFrame) return;
-  loadYouTubeApi();
+
+  // Defer the YouTube iframe/API until the showreel is close to the viewport.
+  const section = host.closest('.showreel-section') || host;
+  const observer = new IntersectionObserver(entries => {
+    if (!entries[0].isIntersecting) return;
+    observer.disconnect();
+    loadYouTubeApi();
+  }, {rootMargin:'300px 0px'});
+  observer.observe(section);
 }
 
 function loadYouTubeApi() {
