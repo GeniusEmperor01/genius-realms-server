@@ -583,3 +583,12 @@ body{font-family:var(--sans);background:var(--bg);color:var(--ink)}
 .project-image.project-game-preview>.project-placeholder{position:absolute;inset:0;z-index:0;align-items:center;justify-content:center;text-align:center;font:600 clamp(18px,2.4vw,34px) 'IBM Plex Mono',monospace;letter-spacing:.12em;color:rgba(219,190,130,.55);background:radial-gradient(ellipse at 50% 48%,rgba(197,161,90,.18),transparent 55%),linear-gradient(135deg,#171711,#050605)}
 .project-image .project-game-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#050605;pointer-events:none;z-index:1}
 .project-image.project-game-preview .project-type,.project-image.project-game-preview .project-open{z-index:3}
+
+
+/* The carousel is the game destination: keep the active Unity preview playable. */
+.project-image .project-game-frame{pointer-events:auto;z-index:2}
+.project-image.project-game-preview .project-game-expand{position:absolute;z-index:5;top:15px;right:17px;bottom:auto;width:auto;height:32px;padding:0 11px;border:1px solid rgba(224,193,126,.55);border-radius:2px;background:rgba(8,8,8,.82);color:#e5c98d;font:9px 'IBM Plex Mono',monospace;letter-spacing:.08em;cursor:pointer}
+.project-image.project-game-preview .project-game-expand:hover{background:#c9a45e;color:#080808}
+.project-card:has(.project-game-preview) .project-meta{cursor:pointer}
+.project-card:has(.project-game-preview) .project-meta::after{content:'CLICK TO EXPAND ↗';color:#c9b17f;font:8px 'IBM Plex Mono',monospace;letter-spacing:.08em;white-space:nowrap}
+@media(max-width:560px){.project-image.project-game-preview .project-game-expand{top:9px;right:9px;height:27px;padding:0 8px;font-size:7px}.project-card:has(.project-game-preview) .project-meta::after{font-size:7px}}
