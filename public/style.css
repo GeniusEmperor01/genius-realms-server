@@ -298,3 +298,23 @@ body{font-family:var(--sans);background:var(--bg);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.hero-headset-video{opacity:.5;filter:blur(2.5px) brightness(1.12)}}
 
 @media(max-width:700px){.project-carousel{grid-template-columns:32px minmax(0,1fr) 32px;gap:6px}.project-grid{height:clamp(350px,112vw,470px)}.project-card{width:88%;top:5px;height:calc(100% - 12px)}.project-card .project-meta{min-height:96px}.project-carousel-arrow{width:32px;height:36px;font-size:15px}}
+
+
+/* Subtle gold cursor glow */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  body::after{
+    content:"";
+    position:fixed;
+    z-index:9998;
+    left:var(--pointer-x,-500px);
+    top:var(--pointer-y,-500px);
+    width:300px;
+    height:300px;
+    border-radius:50%;
+    pointer-events:none;
+    transform:translate(-50%,-50%);
+    background:radial-gradient(circle,rgba(201,177,127,.13) 0%,rgba(201,177,127,.065) 24%,rgba(201,177,127,.025) 48%,transparent 72%);
+    mix-blend-mode:screen;
+    will-change:left,top;
+  }
+}
