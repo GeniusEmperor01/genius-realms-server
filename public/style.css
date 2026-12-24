@@ -133,8 +133,12 @@ body{font-family:var(--sans);background:var(--bg);color:var(--ink)}
 .hero-art::before{content:"";position:absolute;left:50%;top:50%;width:72px;height:1px;transform:translate(-50%,-50%);background:var(--gold);opacity:.8}
 .hero-art-caption{color:#8d8b80;font-size:9px;letter-spacing:.12em}
 /* Remove default AI scroll choreography and floating glass effects. */
-.reveal-section,.reveal-section.is-visible,.project-card,.project-card.is-visible{
+.reveal-section,.reveal-section.is-visible{
   opacity:1!important;transform:none!important;transition:none!important;
+}
+/* The stacked works deck needs its own transforms and transitions. */
+.project-card,.project-card.is-visible{
+  opacity:1;transition:transform .55s cubic-bezier(.2,.75,.2,1),opacity .45s ease,filter .45s ease!important;
 }
 .site-header{background:#090a0a;border-bottom:1px solid var(--softline);backdrop-filter:none}
 .modal-backdrop{backdrop-filter:none;background:rgba(0,0,0,.9)}
