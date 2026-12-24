@@ -592,3 +592,9 @@ body{font-family:var(--sans);background:var(--bg);color:var(--ink)}
 .project-card:has(.project-game-preview) .project-meta{cursor:pointer}
 .project-card:has(.project-game-preview) .project-meta::after{content:'CLICK TO EXPAND ↗';color:#c9b17f;font:8px 'IBM Plex Mono',monospace;letter-spacing:.08em;white-space:nowrap}
 @media(max-width:560px){.project-image.project-game-preview .project-game-expand{top:9px;right:9px;height:27px;padding:0 8px;font-size:7px}.project-card:has(.project-game-preview) .project-meta::after{font-size:7px}}
+
+
+/* Keep the headset footage visibly rendered behind the hero content. */
+.hero-panel{background:#090a0a}
+.hero-panel .hero-headset-video{display:block;visibility:visible;opacity:.82;mix-blend-mode:normal}
+.hero-panel .hero-video-shade{z-index:1}
