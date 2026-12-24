@@ -773,56 +773,64 @@ function updateProjectCarousel() {
   const previous = $('project-prev');
   const next = $('project-next');
   if (!track || !previous || !next) return;
+
   const cards = Array.from(track.querySelectorAll('.project-card'));
-  if (!cards.length) {
-    previous.hidden = true;
-    next.hidden = true;
-    return;
-  }
-  previous.hidden = cards.length < 2;
-  next.hidden = cards.length < 2;
-  activeProjectIndex = Math.min(activeProjectIndex, cards.length - 1);
+  const hasNavigation = cards.length > 1;
+  previous.hidden = !hasNavigation;
+  next.hidden = !hasNavigation;
+  if (!cards.length) return;
+
+  activeProjectIndex = ((activeProjectIndex % cards.length) + cards.length) % cards.length;
 
   const paint = () => {
     const total = cards.length;
+    const width = track.clientWidth;
     cards.forEach((card, index) => {
       let offset = index - activeProjectIndex;
       if (offset > total / 2) offset -= total;
       if (offset < -total / 2) offset += total;
       const distance = Math.abs(offset);
-      const visible = distance <= 3;
-      const x = offset === 0 ? 0 : Math.sign(offset) * (34 + (distance - 1) * 23);
-      const y = distance * 12;
-      const scale = 1 - distance * .055;
+      const direction = Math.sign(offset);
+      const visible = distance <= 2;
+      const x = offset === 0 ? 0 : direction * width * (distance === 1 ? 0.18 : 0.34);
+      const y = distance * 15;
+      const scale = distance === 0 ? 1 : distance === 1 ? 0.91 : 0.83;
+
       card.classList.toggle('is-active', offset === 0);
-      card.style.transform = `translate(calc(-50% + ${x}px), ${y}px) scale(${scale})`;
+      card.style.transform = `translate3d(calc(-50% + ${x}px), ${y}px, 0) scale(${scale})`;
       card.style.zIndex = String(20 - distance);
-      card.style.opacity = visible ? String(1 - distance * .17) : '0';
-      card.style.filter = distance ? `brightness(${1 - distance * .11})` : 'none';
+      card.style.opacity = visible ? (distance === 0 ? '1' : distance === 1 ? '.68' : '.34') : '0';
+      card.style.filter = distance ? `brightness(${distance === 1 ? '.78' : '.58'})` : 'none';
       card.style.pointerEvents = visible ? 'auto' : 'none';
       card.setAttribute('aria-hidden', offset === 0 ? 'false' : 'true');
       card.tabIndex = offset === 0 ? 0 : -1;
     });
-    previous.disabled = false;
-    next.disabled = false;
   };
+
   const move = direction => {
     activeProjectIndex = (activeProjectIndex + direction + cards.length) % cards.length;
     paint();
   };
   previous.onclick = () => move(-1);
   next.onclick = () => move(1);
-  cards.forEach((card,index) => {
+
+  cards.forEach((card, index) => {
     card.onclick = () => {
       if (index !== activeProjectIndex) {
         activeProjectIndex = index;
         paint();
         return;
       }
-      const project = (portfolio.projects || []).filter(project => currentFilter === 'all' || project.category === currentFilter)[index];
-      if (project) openProject(project);
+      const visibleProjects = (portfolio.projects || []).filter(project =>
+        currentFilter === 'all' || project.category === currentFilter
+      );
+      if (visibleProjects[index]) openProject(visibleProjects[index]);
     };
   });
+
   paint();
+  if (track._carouselResizeObserver) track._carouselResizeObserver.disconnect();
+  track._carouselResizeObserver = new ResizeObserver(paint);
+  track._carouselResizeObserver.observe(track);
 }
 ;
