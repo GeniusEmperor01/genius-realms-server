@@ -179,3 +179,89 @@ body{font-family:var(--sans);background:var(--bg);color:var(--ink)}
 
 /* Wider presentation for the embedded Unity racing game. */
 .project-modal.game-open{padding:2vw}.project-modal.game-open .modal-dialog{width:min(1240px,96vw);max-height:94vh}.project-modal.game-open .modal-media{aspect-ratio:16/9;min-height:320px}.project-modal.game-open .modal-copy{padding:15px 22px}.project-modal.game-open .modal-copy h3{font-size:20px}@media(max-width:560px){.project-modal.game-open{padding:8px}.project-modal.game-open .modal-dialog{width:100%;max-height:96vh}.project-modal.game-open .modal-media{aspect-ratio:4/3;min-height:260px}.project-modal.game-open .modal-copy{padding:14px}}
+
+
+/* Hovercraft Racing browser player */
+.project-modal.game-open .modal-dialog{width:min(1500px,96vw);max-height:96vh;overflow:auto}
+.project-modal.game-open .modal-media{aspect-ratio:auto;min-height:0;padding:0;background:#070807}
+.project-modal.game-open .game-player{width:100%;background:#090a09;color:#e9e8e2}
+.game-player-toolbar,.game-player-controls{min-height:42px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:14px;background:#10110f;border-bottom:1px solid rgba(233,232,226,.12);font:9px 'IBM Plex Mono',monospace;letter-spacing:.06em}
+.game-player-identity,.game-player-metrics,.game-player-actions{display:flex;align-items:center;gap:14px}
+.game-player-identity{color:#c9b17f}
+.game-player-live{width:7px;height:7px;border-radius:50%;background:#b89b62;box-shadow:0 0 0 3px rgba(184,155,98,.13)}
+.game-player-fps{color:#d9c18e;font-variant-numeric:tabular-nums;min-width:55px;text-align:right}
+.game-player-target,.game-player-hint{color:#85867e}
+.game-player-stage{position:relative;width:100%;aspect-ratio:16/9;max-height:calc(96vh - 170px);margin:0 auto;background:#000;overflow:hidden}
+.game-player-stage iframe{position:absolute;inset:0;width:100%;height:100%;display:block;border:0;background:#000}
+.game-player-controls{border-top:1px solid rgba(233,232,226,.1);border-bottom:0}
+.game-player-button{border:1px solid rgba(201,177,127,.4);background:transparent;color:#d9c18e;padding:8px 11px;font:9px 'IBM Plex Mono',monospace;letter-spacing:.05em;cursor:pointer}
+.game-player-button:hover{background:rgba(201,177,127,.1);border-color:#c9b17f}
+.game-player-button:focus-visible{outline:2px solid #c9b17f;outline-offset:3px}
+.game-player-stage:fullscreen{width:100vw;height:100vh;max-height:none;aspect-ratio:auto;background:#000}
+.game-player-stage:fullscreen iframe{width:100%;height:100%}
+@media(max-width:700px){
+ .project-modal.game-open{padding:6px}
+ .project-modal.game-open .modal-dialog{width:100%;max-height:98vh}
+ .game-player-toolbar,.game-player-controls{padding:0 9px;min-height:38px;gap:8px}
+ .game-player-identity,.game-player-metrics{gap:7px;font-size:8px}
+ .game-player-target{display:none}
+ .game-player-hint{font-size:7px;max-width:45%;line-height:1.4}
+ .game-player-button{padding:7px 8px;font-size:8px}
+ .game-player-actions{gap:6px}
+}
+@media(max-width:420px){
+ .game-player-identity{font-size:7px}
+ .game-player-button{font-size:7px;padding:7px 6px}
+ .game-player-hint{font-size:6px}
+}
+
+
+/* Dedicated game page: same Genius Realms site system */
+.game-page{min-height:100vh;display:flex;flex-direction:column}
+.game-page-main{width:min(1440px,90%);margin:0 auto;padding:70px 0 64px;flex:1}
+.game-page-heading{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:28px}
+.game-page-heading .eyebrow{margin-bottom:14px}
+.game-page-heading h1{font-size:clamp(42px,6vw,76px);line-height:.98;letter-spacing:-.065em;font-weight:500;margin:0}
+.game-page-heading h1 em{font-style:normal;color:var(--gold2)}
+.game-page-description{max-width:560px;color:var(--muted);font-size:13px;margin:17px 0 0}
+.game-back-link{flex:none;color:var(--gold2);font:9px 'IBM Plex Mono',monospace;letter-spacing:.06em;padding-bottom:7px}
+.game-page-shell{border:1px solid var(--softline);background:#080908}
+.game-page-toolbar,.game-page-controls{min-height:44px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:16px;background:#10110f;font:9px 'IBM Plex Mono',monospace;letter-spacing:.055em}
+.game-page-toolbar{border-bottom:1px solid var(--softline)}
+.game-page-live,.game-page-stats,.game-page-controls>div{display:flex;align-items:center;gap:17px}
+.game-page-live{color:var(--gold2)}
+.game-page-live i{width:7px;height:7px;border-radius:50%;background:var(--gold);display:inline-block}
+.game-page-stats{color:#aaa99f}
+#game-fps{color:var(--gold2);font-variant-numeric:tabular-nums}
+.game-page-stage{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden}
+.game-page-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000}
+.game-page-controls{border-top:1px solid var(--softline);color:#85867e}
+.game-page-controls button{background:transparent;border:1px solid rgba(201,177,127,.4);color:var(--gold2);padding:8px 12px;font:9px 'IBM Plex Mono',monospace;cursor:pointer}
+.game-page-controls button:hover{background:rgba(201,177,127,.1);border-color:var(--gold2)}
+.game-page-stage:fullscreen{width:100vw;height:100vh;aspect-ratio:auto}
+.game-page-stage:fullscreen iframe{width:100%;height:100%}
+.game-page-note{font-size:10px;color:var(--dim);margin:13px 0 0}
+.game-page .site-footer{margin-top:auto}
+@media(max-width:700px){
+ .game-page-main{width:calc(100% - 28px);padding:44px 0}
+ .game-page-heading{align-items:start;flex-direction:column;gap:17px}
+ .game-page-heading h1{font-size:clamp(39px,11vw,60px)}
+ .game-page-toolbar,.game-page-controls{padding:0 9px;min-height:39px;font-size:7px;gap:8px}
+ .game-page-live,.game-page-stats,.game-page-controls>div{gap:8px}
+ .game-page-controls button{padding:7px 8px;font-size:7px}
+ .game-page-controls>span{max-width:40%;line-height:1.4}
+ .game-page-stage{aspect-ratio:16/9}
+}
+
+
+/* Playable demo invitation */
+.play-demo-section{padding:76px 0 82px;background:#0d0e0d;border-block:1px solid var(--softline)}
+.play-demo-inner{position:relative;display:flex;align-items:end;justify-content:space-between;gap:35px;min-height:210px}
+.play-demo-copy{max-width:650px}
+.play-demo-copy .eyebrow{margin-bottom:18px}
+.play-demo-copy h2{font-size:clamp(42px,6vw,72px);line-height:.98;letter-spacing:-.065em;font-weight:500;margin:0}
+.play-demo-copy h2 em{font-style:normal;color:var(--gold2)}
+.play-demo-copy>p:last-child{max-width:490px;color:var(--muted);font-size:12px;line-height:1.9;margin:20px 0 0}
+.play-demo-button{flex:none;margin-bottom:5px;min-height:50px;padding-inline:21px}
+.play-demo-index{position:absolute;right:0;top:0;color:var(--dim);font:8px 'IBM Plex Mono',monospace;letter-spacing:.06em}
+@media(max-width:700px){.play-demo-section{padding:62px 0}.play-demo-inner{align-items:flex-start;flex-direction:column;gap:24px;min-height:0}.play-demo-copy h2{font-size:clamp(42px,12vw,58px)}.play-demo-index{position:static;order:-1}.play-demo-button{margin:0}}
