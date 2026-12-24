@@ -214,3 +214,41 @@ body{font-family:var(--sans);background:var(--bg);color:var(--ink)}
  .game-player-button{font-size:7px;padding:7px 6px}
  .game-player-hint{font-size:6px}
 }
+
+
+/* Dedicated game page: same Genius Realms site system */
+.game-page{min-height:100vh;display:flex;flex-direction:column}
+.game-page-main{width:min(1440px,90%);margin:0 auto;padding:70px 0 64px;flex:1}
+.game-page-heading{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:28px}
+.game-page-heading .eyebrow{margin-bottom:14px}
+.game-page-heading h1{font-size:clamp(42px,6vw,76px);line-height:.98;letter-spacing:-.065em;font-weight:500;margin:0}
+.game-page-heading h1 em{font-style:normal;color:var(--gold2)}
+.game-page-description{max-width:560px;color:var(--muted);font-size:13px;margin:17px 0 0}
+.game-back-link{flex:none;color:var(--gold2);font:9px 'IBM Plex Mono',monospace;letter-spacing:.06em;padding-bottom:7px}
+.game-page-shell{border:1px solid var(--softline);background:#080908}
+.game-page-toolbar,.game-page-controls{min-height:44px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:16px;background:#10110f;font:9px 'IBM Plex Mono',monospace;letter-spacing:.055em}
+.game-page-toolbar{border-bottom:1px solid var(--softline)}
+.game-page-live,.game-page-stats,.game-page-controls>div{display:flex;align-items:center;gap:17px}
+.game-page-live{color:var(--gold2)}
+.game-page-live i{width:7px;height:7px;border-radius:50%;background:var(--gold);display:inline-block}
+.game-page-stats{color:#aaa99f}
+#game-fps{color:var(--gold2);font-variant-numeric:tabular-nums}
+.game-page-stage{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden}
+.game-page-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000}
+.game-page-controls{border-top:1px solid var(--softline);color:#85867e}
+.game-page-controls button{background:transparent;border:1px solid rgba(201,177,127,.4);color:var(--gold2);padding:8px 12px;font:9px 'IBM Plex Mono',monospace;cursor:pointer}
+.game-page-controls button:hover{background:rgba(201,177,127,.1);border-color:var(--gold2)}
+.game-page-stage:fullscreen{width:100vw;height:100vh;aspect-ratio:auto}
+.game-page-stage:fullscreen iframe{width:100%;height:100%}
+.game-page-note{font-size:10px;color:var(--dim);margin:13px 0 0}
+.game-page .site-footer{margin-top:auto}
+@media(max-width:700px){
+ .game-page-main{width:calc(100% - 28px);padding:44px 0}
+ .game-page-heading{align-items:start;flex-direction:column;gap:17px}
+ .game-page-heading h1{font-size:clamp(39px,11vw,60px)}
+ .game-page-toolbar,.game-page-controls{padding:0 9px;min-height:39px;font-size:7px;gap:8px}
+ .game-page-live,.game-page-stats,.game-page-controls>div{gap:8px}
+ .game-page-controls button{padding:7px 8px;font-size:7px}
+ .game-page-controls>span{max-width:40%;line-height:1.4}
+ .game-page-stage{aspect-ratio:16/9}
+}
