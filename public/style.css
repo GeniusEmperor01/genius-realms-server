@@ -176,3 +176,6 @@ body{font-family:var(--sans);background:var(--bg);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){
   .reveal-section,.project-card{opacity:1!important;transform:none!important;transition:none!important}
 }
+
+/* Wider presentation for the embedded Unity racing game. */
+.project-modal.game-open{padding:2vw}.project-modal.game-open .modal-dialog{width:min(1240px,96vw);max-height:94vh}.project-modal.game-open .modal-media{aspect-ratio:16/9;min-height:320px}.project-modal.game-open .modal-copy{padding:15px 22px}.project-modal.game-open .modal-copy h3{font-size:20px}@media(max-width:560px){.project-modal.game-open{padding:8px}.project-modal.game-open .modal-dialog{width:100%;max-height:96vh}.project-modal.game-open .modal-media{aspect-ratio:4/3;min-height:260px}.project-modal.game-open .modal-copy{padding:14px}}
