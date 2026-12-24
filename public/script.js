@@ -75,7 +75,11 @@ function renderProjects() {
     label.textContent = project.video ? 'BLENDER / 3D' : project.embedUrl ? 'PLAYABLE GAME' : projectLabel(project.category);
     image.append(label);
 
-    if (project.video) {
+    if (project.embedUrl) {
+      image.classList.add('project-game-preview');
+      image.dataset.gameUrl = safeUrl(project.embedUrl);
+      image.append(makePlaceholder('HOVERCRAFT RACING'));
+    } else if (project.video) {
       const video = document.createElement('video');
       video.className = 'project-video';
       video.src = project.video;
@@ -819,6 +823,21 @@ function updateProjectCarousel() {
       card.tabIndex = offset === 0 ? 0 : -1;
       const meta = card.querySelector('.project-meta');
       if (meta) meta.style.visibility = offset === 0 ? 'visible' : 'hidden';
+      const gameUrl = card.querySelector('.project-image')?.dataset.gameUrl;
+      let gameFrame = card.querySelector('.project-game-frame');
+      if (gameUrl && offset === 0 && !gameFrame) {
+        gameFrame = document.createElement('iframe');
+        gameFrame.className = 'project-game-frame';
+        gameFrame.src = gameUrl;
+        gameFrame.title = 'Hovercraft Racing live preview';
+        gameFrame.loading = 'lazy';
+        gameFrame.tabIndex = -1;
+        gameFrame.setAttribute('aria-hidden', 'true');
+        gameFrame.setAttribute('allow', 'autoplay; fullscreen; gamepad');
+        card.querySelector('.project-image').append(gameFrame);
+      } else if (gameUrl && offset !== 0 && gameFrame) {
+        gameFrame.remove();
+      }
       const video = card.querySelector('video');
       if (video) {
         if (offset === 0) {
