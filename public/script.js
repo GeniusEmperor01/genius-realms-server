@@ -54,6 +54,7 @@ function projectLabel(category) {
 function renderProjects() {
   const grid = $('project-grid');
   grid.replaceChildren();
+  grid.scrollTo({left:0,behavior:'instant'});
   const projects = Array.isArray(portfolio.projects) ? portfolio.projects : [];
   const shown = projects.filter(project => currentFilter === 'all' || project.category === currentFilter);
   $('count-all').textContent = String(projects.length).padStart(2,'0');
@@ -100,6 +101,7 @@ function renderProjects() {
     card.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openProject(project); } });
     grid.append(card);
   });
+  updateProjectCarousel();
 }
 
 function makePlaceholder(title) {
@@ -442,6 +444,10 @@ function setupFilters() {
   $('project-filters').addEventListener('click', event => {
     const button = event.target.closest('[data-filter]');
     if (!button) return;
+    if (button.dataset.href) {
+      window.location.href = button.dataset.href;
+      return;
+    }
     currentFilter = button.dataset.filter;
     document.querySelectorAll('.filter-button').forEach(item => item.classList.toggle('active',item === button));
     renderProjects();
@@ -760,4 +766,20 @@ async function boot() {
   setupScrollHeadsetVideo();
 }
 
-boot();
+boot()
+function updateProjectCarousel() {
+  const track = $('project-grid');
+  const previous = $('project-prev');
+  const next = $('project-next');
+  if (!track || !previous || !next) return;
+  const update = () => {
+    const maxScroll = track.scrollWidth - track.clientWidth;
+    previous.disabled = track.scrollLeft <= 4;
+    next.disabled = track.scrollLeft >= maxScroll - 4;
+  };
+  previous.onclick = () => track.scrollBy({left:-track.clientWidth * 0.85,behavior:'smooth'});
+  next.onclick = () => track.scrollBy({left:track.clientWidth * 0.85,behavior:'smooth'});
+  track.onscroll = update;
+  requestAnimationFrame(update);
+}
+;
