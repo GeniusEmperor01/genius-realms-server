@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090a0a">
+<meta name="description" content="Play Hovercraft Racing, a Unity WebGL racing experience by Genius Realms.">
+<title>Hovercraft Racing — Genius Realms</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css?v=game-player-2">
+</head>
+<body class="game-page">
+<div class="announcement"><span>INDEPENDENT CREATIVE STUDIO</span><span>LAGOS, NIGERIA <i class="availability-dot"></i></span></div>
+<header class="site-header">
+  <a class="brand" href="./index.html"><span class="brand-mark">GR</span><span class="brand-name">GENIUS REALMS</span></a>
+  <nav class="main-nav" aria-label="Main navigation">
+    <a href="./index.html#work">Work</a>
+    <a href="./index.html#models">3D Lab</a>
+    <a href="./index.html#about">About</a>
+    <a class="nav-contact" href="./index.html#contact">Let's talk <span>↗</span></a>
+  </nav>
+</header>
+<main class="game-page-main">
+  <div class="game-page-heading">
+    <div>
+      <p class="eyebrow">INTERACTIVE PROJECT / 01</p>
+      <h1>Hovercraft <em>Racing.</em></h1>
+      <p class="game-page-description">A playable racing experience built with Unity. Take the track and set your fastest time.</p>
+    </div>
+    <a class="game-back-link" href="./index.html#work">← BACK TO WORK</a>
+  </div>
+  <section class="game-page-shell" aria-label="Hovercraft Racing player">
+    <div class="game-page-toolbar">
+      <span class="game-page-live"><i></i> LIVE GAME SESSION</span>
+      <div class="game-page-stats"><span id="game-fps">DISPLAY -- FPS</span><span>16:9 VIEWPORT</span></div>
+    </div>
+    <div class="game-page-stage" id="game-stage">
+      <iframe id="game-frame" src="./data/BUILD/index.html" title="Hovercraft Racing Unity game" allow="autoplay; fullscreen; gamepad; xr-spatial-tracking" allowfullscreen></iframe>
+    </div>
+    <div class="game-page-controls">
+      <span>DESIGNED FOR A 1920 × 1080 DISPLAY</span>
+      <div>
+        <button type="button" id="game-restart">↻ RESTART</button>
+        <button type="button" id="game-fullscreen">⛶ FULLSCREEN</button>
+      </div>
+    </div>
+  </section>
+  <p class="game-page-note">For the best experience, use a desktop browser and play in fullscreen.</p>
+</main>
+<footer class="site-footer">
+  <a class="brand" href="./index.html"><span class="brand-mark">GR</span><span class="brand-name">GENIUS REALMS</span></a>
+  <span>© 2026 GENIUS REALMS. BUILT WITH INTENTION.</span>
+  <a href="./index.html#work">BACK TO PORTFOLIO ↑</a>
+</footer>
+<script>
+(() => {
+  const frame = document.getElementById('game-frame');
+  const stage = document.getElementById('game-stage');
+  const fpsLabel = document.getElementById('game-fps');
+  let frames = 0;
+  let last = performance.now();
+  function tick(now) {
+    frames++;
+    const elapsed = now - last;
+    if (elapsed >= 500) {
+      fpsLabel.textContent = 'DISPLAY ' + Math.round(frames * 1000 / elapsed) + ' FPS';
+      frames = 0;
+      last = now;
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  document.getElementById('game-restart').addEventListener('click', () => {
+    const src = frame.src;
+    frame.src = 'about:blank';
+    requestAnimationFrame(() => { frame.src = src; });
+  });
+  document.getElementById('game-fullscreen').addEventListener('click', async () => {
+    try {
+      if (!document.fullscreenElement) await stage.requestFullscreen();
+      else await document.exitFullscreen();
+    } catch (error) {
+      console.warn('Fullscreen is unavailable:', error);
+    }
+  });
+})();
+</script>
+</body>
+</html>
