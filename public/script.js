@@ -152,13 +152,14 @@ function openProject(project) {
   source.textContent = playableUrl ? 'OPEN GAME PAGE ↗' : 'OPEN ORIGINAL ↗';
   source.hidden = !url;
   if (info.kind === 'link' && url && !playableUrl) window.open(url,'_blank','noopener,noreferrer');
+  $('project-modal').classList.toggle('game-open', Boolean(playableUrl));
   $('project-modal').classList.add('open');
   $('project-modal').setAttribute('aria-hidden','false');
   document.body.style.overflow = 'hidden';
 }
 
 function closeProject() {
-  $('project-modal').classList.remove('open');
+  $('project-modal').classList.remove('open','game-open');
   $('project-modal').setAttribute('aria-hidden','true');
   $('modal-media').replaceChildren();
   document.body.style.overflow = '';
