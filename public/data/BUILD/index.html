@@ -6,6 +6,42 @@
     <title>Unity Web Player | Mario Kart Clone</title>
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
     <link rel="stylesheet" href="TemplateData/style.css">
+    <style>
+      html, body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        background: #000;
+      }
+      #unity-container,
+      #unity-container.unity-desktop,
+      #unity-container.unity-mobile {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        transform: none;
+        left: 0;
+        top: 0;
+      }
+      #unity-fullscreen-container {
+        position: absolute;
+        inset: 0;
+        width: 100% !important;
+        height: 100% !important;
+      }
+      #unity-canvas {
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: 100% !important;
+        height: 100% !important;
+      }
+      #unity-footer { display: none !important; }
+      #unity-warning { z-index: 10; }
+    </style>
   </head>
   <body>
     <div id="unity-container" class="unity-desktop">
@@ -114,9 +150,9 @@
 
 
       } else {
-        // Desktop style: Render the game canvas container in a window that can be maximized to fullscreen:
-        fullscreenContainer.style.width = "960px";
-        fullscreenContainer.style.height = "600px";
+        // Desktop style: fill the iframe viewport by default.
+        fullscreenContainer.style.width = "100%";
+        fullscreenContainer.style.height = "100%";
       }
 
 
