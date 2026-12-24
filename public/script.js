@@ -131,7 +131,7 @@ function startGameDisplayFps(output) {
     frames++;
     const elapsed = now - lastUpdate;
     if (elapsed >= 500) {
-      output.textContent = Math.round(frames * 1000 / elapsed) + ' FPS';
+      output.textContent = 'DISPLAY ' + Math.round(frames * 1000 / elapsed) + ' FPS';
       frames = 0;
       lastUpdate = now;
     }
@@ -167,7 +167,8 @@ function openProject(project) {
 
     const fps = document.createElement('span');
     fps.className = 'game-player-fps';
-    fps.textContent = '-- FPS';
+    fps.textContent = 'DISPLAY -- FPS';
+    fps.title = 'Browser display frame rate, not Unity internal FPS';
     fps.setAttribute('aria-label', 'Browser display frame rate');
 
     const target = document.createElement('span');
