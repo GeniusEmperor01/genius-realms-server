@@ -705,30 +705,61 @@ function setupScrollHeadsetVideo() {
   const hero = video?.closest('.hero-panel');
   if (!video || !hero) return;
 
-  // Native playback avoids expensive frame-by-frame seeking.
+  // Keep the hero footage muted and inline so browsers allow autoplay.
   video.muted = true;
+  video.defaultMuted = true;
   video.loop = true;
-  video.preload = 'metadata';
+  video.autoplay = true;
   video.playsInline = true;
+  video.preload = 'auto';
+  video.setAttribute('muted', '');
+  video.setAttribute('autoplay', '');
+  video.setAttribute('playsinline', '');
+  video.setAttribute('webkit-playsinline', '');
 
-  const setPlayback = shouldPlay => {
-    if (shouldPlay && !document.hidden) {
-      if (video.paused) {
-        const playback = video.play();
-        if (playback?.catch) playback.catch(() => {});
-      }
-    } else {
+  let inView = true;
+  const attemptPlayback = () => {
+    if (!inView || document.hidden) {
       video.pause();
+      return;
+    }
+    const playback = video.play();
+    if (playback?.catch) {
+      playback.catch(error => {
+        // Retry once media is ready; expose genuine media failures in the console.
+        if (error?.name !== 'AbortError' && error?.name !== 'NotAllowedError') {
+          console.warn('Hero background video could not start:', error);
+        }
+      });
     }
   };
 
-  const visibility = new IntersectionObserver(entries => {
-    setPlayback(entries[0].isIntersecting);
-  }, {threshold: 0.05});
+  video.addEventListener('loadeddata', attemptPlayback);
+  video.addEventListener('canplay', attemptPlayback);
+  video.addEventListener('error', () => {
+    console.error('Hero background video failed to load:', video.currentSrc || video.querySelector('source')?.src, video.error);
+  });
 
-  visibility.observe(hero);
+  if ('IntersectionObserver' in window) {
+    const visibility = new IntersectionObserver(entries => {
+      inView = entries[0].isIntersecting;
+      if (inView) attemptPlayback();
+      else video.pause();
+    }, {threshold: 0});
+    visibility.observe(hero);
+  } else {
+    inView = true;
+  }
+
+  // Start immediately, then retry when the browser has decoded the first frame.
+  attemptPlayback();
+  if (video.readyState < 2) video.load();
+
   document.addEventListener('visibilitychange', () => {
-    setPlayback(!document.hidden && hero.getBoundingClientRect().bottom > 0 && hero.getBoundingClientRect().top < window.innerHeight);
+    inView = hero.getBoundingClientRect().bottom > 0 &&
+      hero.getBoundingClientRect().top < window.innerHeight;
+    if (document.hidden) video.pause();
+    else attemptPlayback();
   });
 }
 
