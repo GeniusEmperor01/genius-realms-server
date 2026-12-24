@@ -54,26 +54,39 @@ function projectLabel(category) {
 function renderProjects() {
   const grid = $('project-grid');
   grid.replaceChildren();
-  grid.scrollTo({left:0,behavior:'instant'});
   const projects = Array.isArray(portfolio.projects) ? portfolio.projects : [];
   const shown = projects.filter(project => currentFilter === 'all' || project.category === currentFilter);
   activeProjectIndex = 0;
   $('count-all').textContent = String(projects.length).padStart(2,'0');
   $('project-empty').hidden = shown.length > 0;
+
   shown.forEach((project, index) => {
     const info = sourceInfo(project.url);
     const cover = safeUrl(project.thumbnail) || info.thumbnail;
     const card = document.createElement('article');
     card.className = 'project-card';
-    card.tabIndex = 0;
-    card.setAttribute('role','button');
+    card.tabIndex = -1;
+    card.setAttribute('role','group');
+
     const image = document.createElement('div');
     image.className = 'project-image';
     const label = document.createElement('span');
     label.className = 'project-type';
-    label.textContent = project.embedUrl ? 'PLAYABLE GAME' : projectLabel(project.category);
+    label.textContent = project.video ? 'BLENDER / 3D' : project.embedUrl ? 'PLAYABLE GAME' : projectLabel(project.category);
     image.append(label);
-    if (cover) {
+
+    if (project.video) {
+      const video = document.createElement('video');
+      video.className = 'project-video';
+      video.src = project.video;
+      video.muted = true;
+      video.defaultMuted = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.disablePictureInPicture = true;
+      video.setAttribute('aria-label', escapeText(project.title));
+      image.append(video);
+    } else if (cover) {
       const img = document.createElement('img');
       img.src = cover;
       img.alt = escapeText(project.title) + ' preview';
@@ -81,22 +94,24 @@ function renderProjects() {
       img.onerror = () => { img.remove(); image.append(makePlaceholder(project.title)); };
       image.append(img);
     } else image.append(makePlaceholder(project.title));
+
     const open = document.createElement('span');
     open.className = 'project-open';
-    open.textContent = '↗';
+    open.textContent = project.video ? '' : '↗';
     image.append(open);
+
     const meta = document.createElement('div');
     meta.className = 'project-meta';
-    const text = document.createElement('div');
+    const copy = document.createElement('div');
     const title = document.createElement('h3');
     title.textContent = escapeText(project.title);
     const description = document.createElement('p');
     description.textContent = escapeText(project.description || 'Selected creative work.');
-    text.append(title,description);
+    copy.append(title,description);
     const number = document.createElement('span');
     number.className = 'project-number';
     number.textContent = String(index + 1).padStart(2,'0');
-    meta.append(text,number);
+    meta.append(copy,number);
     card.append(image,meta);
     grid.append(card);
   });
@@ -773,11 +788,9 @@ function updateProjectCarousel() {
   const previous = $('project-prev');
   const next = $('project-next');
   if (!track || !previous || !next) return;
-
   const cards = Array.from(track.querySelectorAll('.project-card'));
-  const hasNavigation = cards.length > 1;
-  previous.hidden = !hasNavigation;
-  next.hidden = !hasNavigation;
+  previous.hidden = cards.length < 2;
+  next.hidden = cards.length < 2;
   if (!cards.length) return;
 
   activeProjectIndex = ((activeProjectIndex % cards.length) + cards.length) % cards.length;
@@ -791,19 +804,32 @@ function updateProjectCarousel() {
       if (offset < -total / 2) offset += total;
       const distance = Math.abs(offset);
       const direction = Math.sign(offset);
-      const visible = distance <= 2;
-      const x = offset === 0 ? 0 : direction * width * (distance === 1 ? 0.18 : 0.34);
-      const y = distance * 15;
-      const scale = distance === 0 ? 1 : distance === 1 ? 0.91 : 0.83;
+      const visible = distance <= 1;
+      const x = offset === 0 ? 0 : direction * width * .34;
+      const y = distance === 0 ? 0 : 18;
+      const scale = distance === 0 ? 1 : .84;
 
       card.classList.toggle('is-active', offset === 0);
       card.style.transform = `translate3d(calc(-50% + ${x}px), ${y}px, 0) scale(${scale})`;
-      card.style.zIndex = String(20 - distance);
-      card.style.opacity = visible ? (distance === 0 ? '1' : distance === 1 ? '.68' : '.34') : '0';
-      card.style.filter = distance ? `brightness(${distance === 1 ? '.78' : '.58'})` : 'none';
+      card.style.zIndex = String(10 - distance);
+      card.style.opacity = visible ? (distance === 0 ? '1' : '.82') : '0';
+      card.style.filter = distance ? 'brightness(.55)' : 'none';
       card.style.pointerEvents = visible ? 'auto' : 'none';
       card.setAttribute('aria-hidden', offset === 0 ? 'false' : 'true');
       card.tabIndex = offset === 0 ? 0 : -1;
+      const meta = card.querySelector('.project-meta');
+      if (meta) meta.style.visibility = offset === 0 ? 'visible' : 'hidden';
+      const video = card.querySelector('video');
+      if (video) {
+        if (offset === 0) {
+          if (video.ended) video.currentTime = 0;
+          const playAttempt = video.play();
+          if (playAttempt && typeof playAttempt.catch === 'function') playAttempt.catch(() => {});
+        } else {
+          video.pause();
+          if (!video.paused) video.currentTime = 0;
+        }
+      }
     });
   };
 
@@ -814,7 +840,11 @@ function updateProjectCarousel() {
   previous.onclick = () => move(-1);
   next.onclick = () => move(1);
 
-  cards.forEach((card, index) => {
+  cards.forEach((card,index) => {
+    const video = card.querySelector('video');
+    if (video) video.addEventListener('ended', () => {
+      if (index === activeProjectIndex) move(1);
+    });
     card.onclick = () => {
       if (index !== activeProjectIndex) {
         activeProjectIndex = index;
@@ -824,7 +854,8 @@ function updateProjectCarousel() {
       const visibleProjects = (portfolio.projects || []).filter(project =>
         currentFilter === 'all' || project.category === currentFilter
       );
-      if (visibleProjects[index]) openProject(visibleProjects[index]);
+      const selected = visibleProjects[index];
+      if (selected && !selected.video) openProject(selected);
     };
   });
 
