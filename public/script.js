@@ -99,9 +99,10 @@ function renderProjects() {
       image.append(img);
     } else image.append(makePlaceholder(project.title));
 
-    const open = document.createElement('span');
-    open.className = 'project-open';
-    open.textContent = project.video ? '' : '↗';
+    const open = project.embedUrl ? document.createElement('button') : document.createElement('span');
+    open.className = project.embedUrl ? 'project-open project-game-expand' : 'project-open';
+    if (project.embedUrl) { open.type = 'button'; open.textContent = '⛶ EXPAND'; open.setAttribute('aria-label', 'Expand Hovercraft Racing'); }
+    else open.textContent = project.video ? '' : '↗';
     image.append(open);
 
     const meta = document.createElement('div');
@@ -831,9 +832,8 @@ function updateProjectCarousel() {
         gameFrame.src = gameUrl;
         gameFrame.title = 'Hovercraft Racing live preview';
         gameFrame.loading = 'lazy';
-        gameFrame.tabIndex = -1;
-        gameFrame.setAttribute('aria-hidden', 'true');
-        gameFrame.setAttribute('allow', 'autoplay; fullscreen; gamepad');
+        gameFrame.tabIndex = 0;
+        gameFrame.setAttribute('allow', 'autoplay; fullscreen; gamepad; xr-spatial-tracking');
         card.querySelector('.project-image').append(gameFrame);
       } else if (gameUrl && offset !== 0 && gameFrame) {
         gameFrame.remove();
@@ -864,15 +864,16 @@ function updateProjectCarousel() {
     if (video) video.addEventListener('ended', () => {
       if (index === activeProjectIndex) move(1);
     });
-    card.onclick = () => {
-      if (index !== activeProjectIndex) {
-        activeProjectIndex = index;
-        paint();
-        return;
-      }
-      const visibleProjects = (portfolio.projects || []).filter(project =>
-        currentFilter === 'all' || project.category === currentFilter
-      );
+    const gameExpand = card.querySelector('.project-game-expand');
+    if (gameExpand) gameExpand.addEventListener('click', event => {
+      event.stopPropagation();
+      const visibleProjects = (portfolio.projects || []).filter(project => currentFilter === 'all' || project.category === currentFilter);
+      if (visibleProjects[index]) openProject(visibleProjects[index]);
+    });
+    card.onclick = event => {
+      if (event.target.closest('.project-game-frame, .project-game-expand')) return;
+      if (index !== activeProjectIndex) { activeProjectIndex = index; paint(); return; }
+      const visibleProjects = (portfolio.projects || []).filter(project => currentFilter === 'all' || project.category === currentFilter);
       const selected = visibleProjects[index];
       if (selected && !selected.video) openProject(selected);
     };
