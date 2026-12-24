@@ -444,7 +444,7 @@ function setupViewer() {
   const canvas = $('model-canvas');
   const viewport = $('model-viewport');
   renderer = new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
@@ -480,8 +480,23 @@ function setupViewer() {
   };
   new ResizeObserver(resize).observe(viewport);
   resize();
-  const animate = () => { requestAnimationFrame(animate); controls.update(); renderer.render(scene,camera); };
-  animate();
+  let viewerFrame = 0;
+  let viewerVisible = false;
+  const renderViewer = () => {
+    if (!viewerVisible) return;
+    controls.update();
+    renderer.render(scene,camera);
+    viewerFrame = requestAnimationFrame(renderViewer);
+  };
+  const viewerVisibility = new IntersectionObserver(entries => {
+    viewerVisible = entries[0].isIntersecting;
+    if (viewerVisible && !viewerFrame) renderViewer();
+    else if (!viewerVisible && viewerFrame) {
+      cancelAnimationFrame(viewerFrame);
+      viewerFrame = 0;
+    }
+  }, {threshold: 0.01});
+  viewerVisibility.observe(viewport);
   $('solid-button').addEventListener('click',() => setModelMode('solid'));
   $('wire-button').addEventListener('click',() => setModelMode('wireframe'));
   $('reset-view').addEventListener('click',resetCamera);
@@ -654,72 +669,34 @@ function setupMobileNav() {
 
 function setupScrollHeadsetVideo() {
   const video = $('hero-headset-video');
-  if (!video) return;
+  const hero = video?.closest('.hero-panel');
+  if (!video || !hero) return;
 
-  const startTime = 0;
-  const endTime = Math.min(5, Number.isFinite(video.duration) ? video.duration : 5);
-  let reversing = false;
-  let reverseFrame = 0;
-  let reverseStartedAt = 0;
-  let lastReverseSeek = 0;
-
+  // Native playback avoids expensive frame-by-frame seeking.
   video.muted = true;
-  video.loop = false;
-  video.pause();
+  video.loop = true;
+  video.preload = 'metadata';
+  video.playsInline = true;
 
-  const playForward = () => {
-    cancelAnimationFrame(reverseFrame);
-    reversing = false;
-    video.currentTime = startTime;
-    const playback = video.play();
-    if (playback && typeof playback.catch === 'function') {
-      playback.catch(error => console.warn('Headset video playback was blocked:', error));
-    }
-  };
-
-  const reversePlayback = now => {
-    if (!reversing) return;
-    if (!reverseStartedAt) reverseStartedAt = now;
-    if (now - lastReverseSeek >= 30) {
-      const elapsed = (now - reverseStartedAt) / 1000;
-      const nextTime = Math.max(startTime, endTime - elapsed);
-      try { video.currentTime = nextTime; } catch (error) { /* Wait for the next animation frame. */ }
-      lastReverseSeek = now;
-      if (nextTime <= startTime + 0.015) {
-        reversing = false;
-        reverseStartedAt = 0;
-        playForward();
-        return;
+  const setPlayback = shouldPlay => {
+    if (shouldPlay && !document.hidden) {
+      if (video.paused) {
+        const playback = video.play();
+        if (playback?.catch) playback.catch(() => {});
       }
+    } else {
+      video.pause();
     }
-    reverseFrame = requestAnimationFrame(reversePlayback);
   };
 
-  const beginReverse = () => {
-    if (reversing) return;
-    video.pause();
-    video.currentTime = endTime;
-    reversing = true;
-    reverseStartedAt = 0;
-    lastReverseSeek = 0;
-    reverseFrame = requestAnimationFrame(reversePlayback);
-  };
+  const visibility = new IntersectionObserver(entries => {
+    setPlayback(entries[0].isIntersecting);
+  }, {threshold: 0.05});
 
-  video.addEventListener('loadedmetadata', () => {
-    const actualEnd = Math.min(5, video.duration);
-    video.dataset.loopEnd = String(actualEnd);
-    playForward();
-  }, {once:true});
-
-  video.addEventListener('timeupdate', () => {
-    const loopEnd = Number(video.dataset.loopEnd || endTime);
-    if (!reversing && video.currentTime >= loopEnd - 0.04) beginReverse();
+  visibility.observe(hero);
+  document.addEventListener('visibilitychange', () => {
+    setPlayback(!document.hidden && hero.getBoundingClientRect().bottom > 0 && hero.getBoundingClientRect().top < window.innerHeight);
   });
-
-  if (video.readyState >= 1) {
-    video.dataset.loopEnd = String(Math.min(5, video.duration));
-    playForward();
-  }
 }
 
 function setupMotion() {
