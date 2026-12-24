@@ -111,6 +111,35 @@ function makePlaceholder(title) {
   return placeholder;
 }
 
+let gameDisplayFpsRaf = 0;
+let gameDisplayFpsActive = false;
+
+function stopGameDisplayFps() {
+  gameDisplayFpsActive = false;
+  if (gameDisplayFpsRaf) cancelAnimationFrame(gameDisplayFpsRaf);
+  gameDisplayFpsRaf = 0;
+}
+
+function startGameDisplayFps(output) {
+  stopGameDisplayFps();
+  gameDisplayFpsActive = true;
+  let frames = 0;
+  let lastUpdate = performance.now();
+
+  const sample = now => {
+    if (!gameDisplayFpsActive || !output?.isConnected) return;
+    frames++;
+    const elapsed = now - lastUpdate;
+    if (elapsed >= 500) {
+      output.textContent = Math.round(frames * 1000 / elapsed) + ' FPS';
+      frames = 0;
+      lastUpdate = now;
+    }
+    gameDisplayFpsRaf = requestAnimationFrame(sample);
+  };
+  gameDisplayFpsRaf = requestAnimationFrame(sample);
+}
+
 function openProject(project) {
   const info = sourceInfo(project.url);
   const playableUrl = safeUrl(project.embedUrl);
@@ -118,15 +147,85 @@ function openProject(project) {
   $('modal-title').textContent = escapeText(project.title);
   $('modal-description').textContent = escapeText(project.description || '');
   const media = $('modal-media');
+  stopGameDisplayFps();
   media.replaceChildren();
+
   if (playableUrl) {
+    const player = document.createElement('section');
+    player.className = 'game-player';
+    player.setAttribute('aria-label', 'Hovercraft Racing game player');
+
+    const toolbar = document.createElement('div');
+    toolbar.className = 'game-player-toolbar';
+
+    const identity = document.createElement('div');
+    identity.className = 'game-player-identity';
+    identity.innerHTML = '<span class="game-player-live"></span><span>LIVE GAME SESSION</span>';
+
+    const metrics = document.createElement('div');
+    metrics.className = 'game-player-metrics';
+
+    const fps = document.createElement('span');
+    fps.className = 'game-player-fps';
+    fps.textContent = '-- FPS';
+    fps.setAttribute('aria-label', 'Browser display frame rate');
+
+    const target = document.createElement('span');
+    target.className = 'game-player-target';
+    target.textContent = '16:9 VIEWPORT';
+
+    metrics.append(fps, target);
+
+    const stage = document.createElement('div');
+    stage.className = 'game-player-stage';
+
     const frame = document.createElement('iframe');
     frame.src = playableUrl;
     frame.title = escapeText(project.title) + ' playable game';
     frame.allow = 'autoplay; fullscreen; gamepad; xr-spatial-tracking; clipboard-read; clipboard-write';
     frame.allowFullscreen = true;
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
-    media.append(frame);
+    stage.append(frame);
+
+    const controls = document.createElement('div');
+    controls.className = 'game-player-controls';
+
+    const hint = document.createElement('span');
+    hint.className = 'game-player-hint';
+    hint.textContent = 'BEST EXPERIENCE AT 1920 × 1080';
+
+    const actions = document.createElement('div');
+    actions.className = 'game-player-actions';
+
+    const refresh = document.createElement('button');
+    refresh.type = 'button';
+    refresh.className = 'game-player-button';
+    refresh.textContent = '↻ RESTART';
+    refresh.addEventListener('click', () => {
+      const currentSrc = frame.src;
+      frame.src = 'about:blank';
+      requestAnimationFrame(() => { frame.src = currentSrc; });
+    });
+
+    const fullscreen = document.createElement('button');
+    fullscreen.type = 'button';
+    fullscreen.className = 'game-player-button game-player-fullscreen';
+    fullscreen.textContent = '⛶ FULLSCREEN';
+    fullscreen.addEventListener('click', async () => {
+      try {
+        if (!document.fullscreenElement) await stage.requestFullscreen();
+        else await document.exitFullscreen();
+      } catch (error) {
+        console.warn('Fullscreen request was not available:', error);
+      }
+    });
+
+    actions.append(refresh, fullscreen);
+    controls.append(hint, actions);
+    toolbar.append(identity, metrics);
+    player.append(toolbar, stage, controls);
+    media.append(player);
+    startGameDisplayFps(fps);
   } else if (info.kind === 'youtube' || info.kind === 'drive') {
     const frame = document.createElement('iframe');
     frame.src = info.embed;
@@ -159,6 +258,7 @@ function openProject(project) {
 }
 
 function closeProject() {
+  stopGameDisplayFps();
   $('project-modal').classList.remove('open','game-open');
   $('project-modal').setAttribute('aria-hidden','true');
   $('modal-media').replaceChildren();
