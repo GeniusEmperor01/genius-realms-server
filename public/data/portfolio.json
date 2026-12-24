@@ -9,15 +9,6 @@
   },
   "projects": [
     {
-      "id": "VFX SHOWREEL",
-      "title": "MT VFX AND VIDEO EDITING SHOWREEL",
-      "category": "video",
-      "description": "A selection of creative work across editing, motion graphics, 3D and visual effects.",
-      "url": "https://youtu.be/N2yVij9h-Y8",
-      "thumbnail": "",
-      "featured": true
-    },
-    {
       "id": "hovercraft-racing",
       "title": "Hovercraft Racing",
       "category": "gamedev",
