@@ -26,6 +26,34 @@
       "embedUrl": "./data/BUILD/index.html",
       "thumbnail": "",
       "featured": true
+    },
+    {
+      "id": "blender-wipe-01",
+      "title": "Blender Wipe 01",
+      "category": "3d",
+      "description": "Blender 3D production showcase.",
+      "video": "./data/02_SLOT_HEADSET_WIPE.mp4"
+    },
+    {
+      "id": "blender-wipe-02",
+      "title": "Blender Wipe 02",
+      "category": "3d",
+      "description": "Blender 3D production showcase.",
+      "video": "./data/04A_SLOT_BLENDER_1_WIPE.mp4"
+    },
+    {
+      "id": "blender-wipe-03",
+      "title": "Blender Wipe 03",
+      "category": "3d",
+      "description": "Blender 3D production showcase.",
+      "video": "./data/04B_SLOT_BLENDER_2_WIPE.mp4"
+    },
+    {
+      "id": "blender-wipe-04",
+      "title": "Blender Wipe 04",
+      "category": "3d",
+      "description": "Blender 3D production showcase.",
+      "video": "./data/04C_SLOT_BLENDER_3_WIPE.mp4"
     }
   ],
   "models": [
