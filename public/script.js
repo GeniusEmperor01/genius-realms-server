@@ -904,6 +904,7 @@ function updateProjectCarousel() {
 
   let touchStartX = 0;
   let touchStartY = 0;
+  let suppressCarouselClick = false;
   track.ontouchstart = event => {
     if (!event.touches || event.touches.length !== 1) return;
     touchStartX = event.touches[0].clientX;
@@ -914,7 +915,9 @@ function updateProjectCarousel() {
     const deltaX = event.changedTouches[0].clientX - touchStartX;
     const deltaY = event.changedTouches[0].clientY - touchStartY;
     if (Math.abs(deltaX) > 42 && Math.abs(deltaX) > Math.abs(deltaY) * 1.15) {
+      suppressCarouselClick = true;
       move(deltaX < 0 ? 1 : -1);
+      window.setTimeout(() => { suppressCarouselClick = false; }, 450);
     }
   };
 
@@ -930,7 +933,7 @@ function updateProjectCarousel() {
       if (visibleProjects[index]) openProject(visibleProjects[index]);
     });
     card.onclick = event => {
-      if (event.target.closest('.project-game-frame, .project-game-expand, .project-mobile-launch')) return;
+      if (suppressCarouselClick || event.target.closest('.project-game-frame, .project-game-expand, .project-mobile-launch')) return;
       if (index !== activeProjectIndex) { activeProjectIndex = index; paint(); return; }
       const visibleProjects = (portfolio.projects || []).filter(project => currentFilter === 'all' || project.category === currentFilter);
       const selected = visibleProjects[index];
