@@ -5,7 +5,27 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <title>Unity Web Player | Mario Kart Clone</title>
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
-    <link rel="stylesheet" href="TemplateData/style.css">
+    <link rel="stylesheet" href="TemplateData/style.css">\n    <style>
+      #game-audio-toggle {
+        position: fixed;
+        z-index: 10000;
+        top: 12px;
+        right: 12px;
+        min-width: 104px;
+        padding: 9px 12px;
+        border: 1px solid rgba(224,193,126,.55);
+        border-radius: 3px;
+        background: rgba(8,8,8,.82);
+        color: #e5c98d;
+        font: 600 10px/1 "Arial", sans-serif;
+        letter-spacing: .08em;
+        cursor: pointer;
+        backdrop-filter: blur(10px);
+      }
+      #game-audio-toggle:hover { background: rgba(201,164,94,.2); }
+      #game-audio-toggle:focus-visible { outline: 2px solid #e5c98d; outline-offset: 3px; }
+    </style>
+
   </head>
   <body>
     <div id="unity-container" class="unity-desktop">
@@ -28,6 +48,64 @@
       </div>
     </div>
     <script>
+      // Route Unity's Web Audio output through a master gain node so the
+      // in-game control can mute/unmute sound without affecting gameplay.
+      (() => {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass || !window.AudioNode) return;
+        const originalConnect = AudioNode.prototype.connect;
+        const masterGains = new WeakMap();
+        let audioEnabled = true;
+
+        AudioNode.prototype.connect = function(destination, ...args) {
+          if (destination && this.context && destination === this.context.destination) {
+            let master = masterGains.get(this.context);
+            if (!master) {
+              master = this.context.createGain();
+              master.gain.value = audioEnabled ? 1 : 0;
+              originalConnect.call(master, this.context.destination);
+              masterGains.set(this.context, master);
+            }
+            return originalConnect.call(this, master, ...args);
+          }
+          return originalConnect.call(this, destination, ...args);
+        };
+
+        window.setGameAudioEnabled = enabled => {
+          audioEnabled = Boolean(enabled);
+          masterGains.forEach?.(() => {});
+          // Apply the setting to every audio context created by Unity.
+          for (const context of window.__gameAudioContexts || []) {
+            const master = masterGains.get(context);
+            if (master) master.gain.setTargetAtTime(audioEnabled ? 1 : 0, context.currentTime, 0.015);
+          }
+          button.textContent = audioEnabled ? '♫ AUDIO ON' : '♪ AUDIO OFF';
+          button.setAttribute('aria-pressed', String(!audioEnabled));
+          button.setAttribute('aria-label', audioEnabled ? 'Mute game audio' : 'Enable game audio');
+        };
+
+        const contexts = window.__gameAudioContexts = [];
+        const OriginalAudioContext = AudioContextClass;
+        const WrappedAudioContext = function(...args) {
+          const context = new OriginalAudioContext(...args);
+          contexts.push(context);
+          return context;
+        };
+        WrappedAudioContext.prototype = OriginalAudioContext.prototype;
+        Object.setPrototypeOf(WrappedAudioContext, OriginalAudioContext);
+        if (window.AudioContext) window.AudioContext = WrappedAudioContext;
+        if (window.webkitAudioContext) window.webkitAudioContext = WrappedAudioContext;
+
+        const button = document.createElement('button');
+        button.id = 'game-audio-toggle';
+        button.type = 'button';
+        button.textContent = '♫ AUDIO ON';
+        button.setAttribute('aria-label', 'Mute game audio');
+        button.setAttribute('aria-pressed', 'false');
+        button.addEventListener('click', () => window.setGameAudioEnabled(!audioEnabled));
+        document.addEventListener('DOMContentLoaded', () => document.body.append(button), {once:true});
+      })();
+
       let canvas = document.querySelector("#unity-canvas");
       let fullscreenContainer = document.querySelector("#unity-fullscreen-container");
 
