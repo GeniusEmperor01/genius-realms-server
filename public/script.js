@@ -51,11 +51,18 @@ function projectLabel(category) {
   return ({gamedev:'GAME DEVELOPMENT','3d':'3D ART',animation:'ANIMATION',video:'VIDEO / VFX'})[category] || 'PROJECT';
 }
 
+function getVisibleProjects() {
+  const mobile = window.matchMedia('(max-width: 700px)').matches;
+  return (Array.isArray(portfolio.projects) ? portfolio.projects : []).filter(project =>
+    (currentFilter === 'all' || project.category === currentFilter) && !(mobile && project.embedUrl)
+  );
+}
+
 function renderProjects() {
   const grid = $('project-grid');
   grid.replaceChildren();
   const projects = Array.isArray(portfolio.projects) ? portfolio.projects : [];
-  const shown = projects.filter(project => currentFilter === 'all' || project.category === currentFilter);
+  const shown = getVisibleProjects();
   activeProjectIndex = 0;
   $('count-all').textContent = String(projects.length).padStart(2,'0');
   $('project-empty').hidden = shown.length > 0;
@@ -105,14 +112,6 @@ function renderProjects() {
     else open.textContent = project.video ? '' : '↗';
     image.append(open);
 
-    if (project.embedUrl) {
-      const mobileLaunch = document.createElement('button');
-      mobileLaunch.type = 'button';
-      mobileLaunch.className = 'project-mobile-launch';
-      mobileLaunch.textContent = 'PLAY GAME ON MOBILE ↗';
-      mobileLaunch.setAttribute('aria-label', 'Launch Hovercraft Racing in fullscreen');
-      image.append(mobileLaunch);
-    }
 
     const meta = document.createElement('div');
     meta.className = 'project-meta';
@@ -930,7 +929,7 @@ function updateProjectCarousel() {
     if (mobileLaunch) mobileLaunch.addEventListener('click', event => {
       event.preventDefault();
       event.stopPropagation();
-      const visibleProjects = (portfolio.projects || []).filter(project => currentFilter === 'all' || project.category === currentFilter);
+      const visibleProjects = getVisibleProjects();
       const selected = visibleProjects[index];
       if (!selected) return;
       openProject(selected);
@@ -945,7 +944,7 @@ function updateProjectCarousel() {
     const gameExpand = card.querySelector('.project-game-expand');
     if (gameExpand) gameExpand.addEventListener('click', event => {
       event.stopPropagation();
-      const visibleProjects = (portfolio.projects || []).filter(project => currentFilter === 'all' || project.category === currentFilter);
+      const visibleProjects = getVisibleProjects();
       if (visibleProjects[index]) openProject(visibleProjects[index]);
     });
     card.onclick = event => {
