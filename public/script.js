@@ -106,11 +106,11 @@ function renderProjects() {
     image.append(open);
 
     if (project.embedUrl) {
-      const mobileLaunch = document.createElement('a');
+      const mobileLaunch = document.createElement('button');
+      mobileLaunch.type = 'button';
       mobileLaunch.className = 'project-mobile-launch';
-      mobileLaunch.href = './game.html';
       mobileLaunch.textContent = 'PLAY GAME ON MOBILE ↗';
-      mobileLaunch.setAttribute('aria-label', 'Open Hovercraft Racing game page');
+      mobileLaunch.setAttribute('aria-label', 'Launch Hovercraft Racing in fullscreen');
       image.append(mobileLaunch);
     }
 
@@ -925,6 +925,22 @@ function updateProjectCarousel() {
     const video = card.querySelector('video');
     if (video) video.addEventListener('ended', () => {
       if (index === activeProjectIndex) move(1);
+    });
+    const mobileLaunch = card.querySelector('.project-mobile-launch');
+    if (mobileLaunch) mobileLaunch.addEventListener('click', event => {
+      event.preventDefault();
+      event.stopPropagation();
+      const visibleProjects = (portfolio.projects || []).filter(project => currentFilter === 'all' || project.category === currentFilter);
+      const selected = visibleProjects[index];
+      if (!selected) return;
+      openProject(selected);
+      const player = $('modal-media')?.querySelector('.game-player');
+      if (player?.requestFullscreen) {
+        const fullscreenRequest = player.requestFullscreen();
+        if (fullscreenRequest?.catch) fullscreenRequest.catch(() => { window.location.href = './game.html'; });
+      } else {
+        window.location.href = './game.html';
+      }
     });
     const gameExpand = card.querySelector('.project-game-expand');
     if (gameExpand) gameExpand.addEventListener('click', event => {
