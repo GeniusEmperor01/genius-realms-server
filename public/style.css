@@ -637,3 +637,20 @@ body{font-family:var(--sans);background:var(--bg);color:var(--ink)}
 .project-mobile-launch{display:none!important}
 .game-player-stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#000}
 .game-player-stage iframe{position:absolute;inset:0;width:100%;height:100%;display:block;border:0}
+
+
+/* The active game card becomes a true edge-to-edge game viewport. */
+.project-card:has(.project-game-preview){width:100%!important;height:100%!important;top:0!important;grid-template-rows:minmax(0,1fr)!important}
+.project-card:has(.project-game-preview) .project-image.project-game-preview{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  min-height:0!important;border:0!important;box-shadow:none!important;
+}
+.project-card:has(.project-game-preview) .project-meta{display:none!important}
+.project-image.project-game-preview>.project-game-frame{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  min-width:100%!important;min-height:100%!important;max-width:none!important;max-height:none!important;
+  display:block!important;border:0!important;margin:0!important;padding:0!important;pointer-events:auto!important;
+}
+@media(max-width:700px){
+  .project-card:has(.project-game-preview){display:none!important}
+}
