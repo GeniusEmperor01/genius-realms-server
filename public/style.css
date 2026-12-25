@@ -625,3 +625,15 @@ body{font-family:var(--sans);background:var(--bg);color:var(--ink)}
     width:calc(100% - 24px);cursor:pointer;appearance:none;-webkit-appearance:none;
   }
 }
+
+
+/* Unity preview always occupies the complete bounds of its host container. */
+.project-image.project-game-preview{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden}
+.project-image.project-game-preview>.project-game-frame{
+  position:absolute!important;inset:0!important;display:block!important;
+  width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;
+  max-width:none!important;max-height:none!important;border:0!important;margin:0!important;padding:0!important;
+}
+.project-mobile-launch{display:none!important}
+.game-player-stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#000}
+.game-player-stage iframe{position:absolute;inset:0;width:100%;height:100%;display:block;border:0}
