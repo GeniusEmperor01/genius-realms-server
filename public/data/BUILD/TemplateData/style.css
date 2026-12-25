@@ -59,3 +59,48 @@ body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 4
 .unity-mobile #unity-fullscreen-container{width:100%!important;height:100%!important;aspect-ratio:auto;border:0}
 .unity-mobile #unity-canvas{width:100%;height:100%}
 .unity-mobile #unity-footer{display:none}
+
+
+/* Genius Realms player layout refinement + motion system */
+*{box-sizing:border-box}
+html,body{min-width:320px}
+#unity-container.unity-desktop{width:min(1120px,94vw);max-width:1120px}
+#unity-fullscreen-container{width:100%!important;height:auto!important;aspect-ratio:16/10;transition:border-color .35s ease,box-shadow .45s ease,transform .45s cubic-bezier(.2,.75,.25,1)}
+#unity-container:hover #unity-fullscreen-container{border-color:rgba(220,187,120,.48);box-shadow:0 34px 100px rgba(0,0,0,.62),0 0 65px rgba(190,151,81,.09)}
+#unity-canvas{display:block;object-fit:contain}
+#unity-footer{width:100%;min-width:0;transition:background .3s ease,border-color .3s ease}
+.gr-footer-brand,.gr-footer-game,#unity-fullscreen-button{white-space:nowrap}
+#unity-fullscreen-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:color .25s ease,background .25s ease,border-color .25s ease,transform .25s ease}
+#unity-fullscreen-button:hover{transform:translateY(-1px)}
+#unity-fullscreen-button:active{transform:translateY(0) scale(.97)}
+#unity-loading-container{z-index:5;opacity:1;transition:opacity .45s ease,visibility .45s ease}
+#unity-loading-container.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.gr-loader-mark{animation:gr-mark-breathe 2.4s ease-in-out infinite}
+.gr-loader-title{animation:gr-rise .7s .08s both}
+.gr-loader-status{animation:gr-rise .7s .16s both}
+#unity-progress-bar-empty{overflow:hidden;border-radius:99px}
+#unity-progress-bar-full{border-radius:99px;box-shadow:0 0 14px rgba(224,193,126,.35);transition:width .2s ease-out}
+#game-audio-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:background .25s ease,border-color .25s ease,color .25s ease,transform .25s ease,opacity .25s ease}
+#game-audio-toggle:hover{transform:translateY(-2px)}
+#game-audio-toggle:active{transform:scale(.97)}
+#unity-warning{border-radius:3px;animation:gr-rise .25s ease both}
+@keyframes gr-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes gr-mark-breathe{0%,100%{box-shadow:0 0 18px rgba(197,161,90,.08);border-color:rgba(220,187,120,.45)}50%{box-shadow:0 0 38px rgba(197,161,90,.22);border-color:rgba(240,214,158,.9)}}
+@media(min-width:1500px){#unity-container.unity-desktop{width:min(1200px,92vw)}}
+@media(max-width:760px){
+ body{display:flex;align-items:center;justify-content:center;padding:12px 0}
+ #unity-container.unity-desktop{width:calc(100vw - 20px);max-width:none}
+ #unity-fullscreen-container{aspect-ratio:16/10}
+ #unity-footer{gap:7px;padding-inline:9px}
+ .gr-footer-brand{font-size:8px;gap:5px}
+ .gr-footer-game{font-size:7px;letter-spacing:.04em}
+ #unity-fullscreen-button{font-size:7px;padding:0 7px}
+ #game-audio-toggle{top:8px;right:8px;min-width:88px;padding:8px 9px;font-size:7px}
+}
+@media(max-width:420px){
+ .gr-footer-game{display:none}
+ #unity-fullscreen-button{margin-left:auto}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
