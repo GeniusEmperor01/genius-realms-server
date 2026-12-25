@@ -598,3 +598,22 @@ body{font-family:var(--sans);background:var(--bg);color:var(--ink)}
 .hero-panel{background:#090a0a}
 .hero-panel .hero-headset-video{display:block;visibility:visible;opacity:.82;mix-blend-mode:normal}
 .hero-panel .hero-video-shade{z-index:1}
+
+
+/* Mobile project carousel interaction + dedicated game launch */
+@media(max-width:700px){
+  .project-grid{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+  .project-card{transition:transform .48s cubic-bezier(.2,.75,.25,1),opacity .35s ease,filter .35s ease}
+  .project-image.project-game-preview .project-game-frame{display:none!important}
+  .project-image.project-game-preview .project-mobile-launch{
+    position:absolute;z-index:6;left:12px;right:12px;top:50%;transform:translateY(-50%);
+    display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 14px;
+    border:1px solid rgba(224,193,126,.72);border-radius:2px;
+    background:rgba(8,8,8,.88);backdrop-filter:blur(12px);
+    color:#f0d69e;text-decoration:none;text-align:center;
+    font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.12em;
+    box-shadow:0 12px 35px rgba(0,0,0,.4);
+  }
+  .project-image.project-game-preview .project-mobile-launch:active{background:#c9a45e;color:#080808}
+}
+@media(min-width:701px){.project-mobile-launch{display:none}}
