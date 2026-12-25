@@ -104,3 +104,23 @@ html,body{min-width:320px}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Embedded mode: make the Unity canvas fill the iframe viewport, not a fixed 960x600 window. */
+html.unity-embedded,html.unity-embedded body{
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+}
+html.unity-embedded body{display:block!important;background:#050605!important}
+html.unity-embedded #unity-container.unity-desktop{
+  position:relative!important;left:auto!important;top:auto!important;transform:none!important;
+  width:100%!important;height:100%!important;max-width:none!important;margin:0!important;
+}
+html.unity-embedded #unity-fullscreen-container{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  max-width:none!important;max-height:none!important;aspect-ratio:auto!important;
+  margin:0!important;border:0!important;box-shadow:none!important;
+}
+html.unity-embedded #unity-canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:fill!important}
+html.unity-embedded #unity-footer{display:none!important}
+html.unity-embedded #game-audio-toggle{top:10px;right:10px}
