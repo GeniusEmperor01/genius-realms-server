@@ -105,6 +105,15 @@ function renderProjects() {
     else open.textContent = project.video ? '' : '↗';
     image.append(open);
 
+    if (project.embedUrl) {
+      const mobileLaunch = document.createElement('a');
+      mobileLaunch.className = 'project-mobile-launch';
+      mobileLaunch.href = './game.html';
+      mobileLaunch.textContent = 'PLAY GAME ON MOBILE ↗';
+      mobileLaunch.setAttribute('aria-label', 'Open Hovercraft Racing game page');
+      image.append(mobileLaunch);
+    }
+
     const meta = document.createElement('div');
     meta.className = 'project-meta';
     const copy = document.createElement('div');
@@ -856,8 +865,11 @@ function updateProjectCarousel() {
       const meta = card.querySelector('.project-meta');
       if (meta) meta.style.visibility = offset === 0 ? 'visible' : 'hidden';
       const gameUrl = card.querySelector('.project-image')?.dataset.gameUrl;
+      const gameImage = card.querySelector('.project-image');
+      const mobileGame = window.matchMedia('(max-width: 700px)').matches;
       let gameFrame = card.querySelector('.project-game-frame');
-      if (gameUrl && offset === 0 && !gameFrame) {
+      if (gameUrl && mobileGame && gameFrame) gameFrame.remove();
+      if (gameUrl && !mobileGame && offset === 0 && !gameFrame) {
         gameFrame = document.createElement('iframe');
         gameFrame.className = 'project-game-frame';
         gameFrame.src = gameUrl;
@@ -865,8 +877,8 @@ function updateProjectCarousel() {
         gameFrame.loading = 'lazy';
         gameFrame.tabIndex = 0;
         gameFrame.setAttribute('allow', 'autoplay; fullscreen; gamepad; xr-spatial-tracking');
-        card.querySelector('.project-image').append(gameFrame);
-      } else if (gameUrl && offset !== 0 && gameFrame) {
+        gameImage.append(gameFrame);
+      } else if (gameUrl && (mobileGame || offset !== 0) && gameFrame) {
         gameFrame.remove();
       }
       const video = card.querySelector('video');
@@ -890,6 +902,22 @@ function updateProjectCarousel() {
   previous.onclick = () => move(-1);
   next.onclick = () => move(1);
 
+  let touchStartX = 0;
+  let touchStartY = 0;
+  track.ontouchstart = event => {
+    if (!event.touches || event.touches.length !== 1) return;
+    touchStartX = event.touches[0].clientX;
+    touchStartY = event.touches[0].clientY;
+  };
+  track.ontouchend = event => {
+    if (!event.changedTouches || !event.changedTouches.length) return;
+    const deltaX = event.changedTouches[0].clientX - touchStartX;
+    const deltaY = event.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(deltaX) > 42 && Math.abs(deltaX) > Math.abs(deltaY) * 1.15) {
+      move(deltaX < 0 ? 1 : -1);
+    }
+  };
+
   cards.forEach((card,index) => {
     const video = card.querySelector('video');
     if (video) video.addEventListener('ended', () => {
@@ -902,7 +930,7 @@ function updateProjectCarousel() {
       if (visibleProjects[index]) openProject(visibleProjects[index]);
     });
     card.onclick = event => {
-      if (event.target.closest('.project-game-frame, .project-game-expand')) return;
+      if (event.target.closest('.project-game-frame, .project-game-expand, .project-mobile-launch')) return;
       if (index !== activeProjectIndex) { activeProjectIndex = index; paint(); return; }
       const visibleProjects = (portfolio.projects || []).filter(project => currentFilter === 'all' || project.category === currentFilter);
       const selected = visibleProjects[index];
