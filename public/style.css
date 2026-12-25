@@ -617,3 +617,11 @@ body{font-family:var(--sans);background:var(--bg);color:var(--ink)}
   .project-image.project-game-preview .project-mobile-launch:active{background:#c9a45e;color:#080808}
 }
 @media(min-width:701px){.project-mobile-launch{display:none}}
+
+
+/* Mobile game launch is a button so fullscreen can be requested from the tap gesture. */
+@media(max-width:700px){
+  .project-image.project-game-preview .project-mobile-launch{
+    width:calc(100% - 24px);cursor:pointer;appearance:none;-webkit-appearance:none;
+  }
+}
