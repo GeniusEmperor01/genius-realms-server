@@ -815,6 +815,10 @@ async function boot() {
   setupShowreelControls();
   setupContactForm();
   renderProjects();
+
+const mobilePortfolioQuery = window.matchMedia('(max-width: 700px)');
+if (mobilePortfolioQuery.addEventListener) mobilePortfolioQuery.addEventListener('change', renderProjects);
+else mobilePortfolioQuery.addListener(renderProjects);
   setupViewer();
   renderModelList();
   setupFilters();
@@ -925,22 +929,6 @@ function updateProjectCarousel() {
     if (video) video.addEventListener('ended', () => {
       if (index === activeProjectIndex) move(1);
     });
-    const mobileLaunch = card.querySelector('.project-mobile-launch');
-    if (mobileLaunch) mobileLaunch.addEventListener('click', event => {
-      event.preventDefault();
-      event.stopPropagation();
-      const visibleProjects = getVisibleProjects();
-      const selected = visibleProjects[index];
-      if (!selected) return;
-      openProject(selected);
-      const player = $('modal-media')?.querySelector('.game-player');
-      if (player?.requestFullscreen) {
-        const fullscreenRequest = player.requestFullscreen();
-        if (fullscreenRequest?.catch) fullscreenRequest.catch(() => { window.location.href = './game.html'; });
-      } else {
-        window.location.href = './game.html';
-      }
-    });
     const gameExpand = card.querySelector('.project-game-expand');
     if (gameExpand) gameExpand.addEventListener('click', event => {
       event.stopPropagation();
@@ -948,9 +936,9 @@ function updateProjectCarousel() {
       if (visibleProjects[index]) openProject(visibleProjects[index]);
     });
     card.onclick = event => {
-      if (suppressCarouselClick || event.target.closest('.project-game-frame, .project-game-expand, .project-mobile-launch')) return;
+      if (suppressCarouselClick || event.target.closest('.project-game-frame, .project-game-expand')) return;
       if (index !== activeProjectIndex) { activeProjectIndex = index; paint(); return; }
-      const visibleProjects = (portfolio.projects || []).filter(project => currentFilter === 'all' || project.category === currentFilter);
+      const visibleProjects = getVisibleProjects();
       const selected = visibleProjects[index];
       if (selected && !selected.video) openProject(selected);
     };
