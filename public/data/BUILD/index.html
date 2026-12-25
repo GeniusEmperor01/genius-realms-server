@@ -3,44 +3,9 @@
   <head>
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Hovercraft Racing | Genius Realms</title>
+    <title>Unity Web Player | Mario Kart Clone</title>
+    <link rel="shortcut icon" href="TemplateData/favicon.ico">
     <link rel="stylesheet" href="TemplateData/style.css">
-    <style>
-      html, body {
-        width: 100%;
-        height: 100%;
-        margin: 0;
-        padding: 0;
-        overflow: hidden;
-        background: #000;
-      }
-      #unity-container,
-      #unity-container.unity-desktop,
-      #unity-container.unity-mobile {
-        position: fixed;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        transform: none;
-        left: 0;
-        top: 0;
-      }
-      #unity-fullscreen-container {
-        position: absolute;
-        inset: 0;
-        width: 100% !important;
-        height: 100% !important;
-      }
-      #unity-canvas {
-        position: absolute;
-        inset: 0;
-        display: block;
-        width: 100% !important;
-        height: 100% !important;
-      }
-      #unity-footer { display: none !important; }
-      #unity-warning { z-index: 10; }
-    </style>
   </head>
   <body>
     <div id="unity-container" class="unity-desktop">
@@ -48,17 +13,19 @@
         <canvas id="unity-canvas" width="960" height="600" tabindex="-1"></canvas>
         <div id="unity-loading-container">
           <div id="unity-loading-bar">
-            <div class="gr-loader-brand"><span class="gr-loader-mark">GR</span><span class="gr-loader-name">GENIUS REALMS</span></div>
-            <div class="gr-loader-rule"></div>
-            <p class="gr-loader-title">HOVERCRAFT RACING</p>
-            <p class="gr-loader-status">PREPARING YOUR GAME</p>
-            <div id="unity-progress-bar-empty"><div id="unity-progress-bar-full"></div></div>
-            <p class="gr-loader-foot">REAL-TIME 3D EXPERIENCE</p>
+            <div id="unity-logo"></div>
+            <div id="unity-progress-bar-empty">
+              <div id="unity-progress-bar-full"></div>
+            </div>
           </div>
         </div>
       </div>
       <div id="unity-warning"> </div>
-      
+      <div id="unity-footer">
+        <div id="unity-logo-title-footer"></div>
+        <div id="unity-fullscreen-button"></div>
+        <div id="unity-build-title">Mario Kart Clone</div>
+      </div>
     </div>
     <script>
       let canvas = document.querySelector("#unity-canvas");
@@ -90,12 +57,12 @@
       }
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/BUILD.loader.js";
+      var loaderUrl = buildUrl + "/Version 2 Mobile Controls.loader.js";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/BUILD.data",
-        frameworkUrl: buildUrl + "/BUILD.framework.js",
-        codeUrl: buildUrl + "/BUILD.wasm",
+        dataUrl: buildUrl + "/Version 2 Mobile Controls.data",
+        frameworkUrl: buildUrl + "/Version 2 Mobile Controls.framework.js",
+        codeUrl: buildUrl + "/Version 2 Mobile Controls.wasm",
         streamingAssetsUrl: "StreamingAssets",
 
         // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
@@ -105,7 +72,7 @@
 
         companyName: "GeniusRealms",
         productName: "Mario Kart Clone",
-        productVersion: "1",
+        productVersion: "2",
         showBanner: unityShowBanner,
         // errorHandler: function(err, url, line) {
         //    alert("error " + err + " occurred at line " + line);
@@ -147,9 +114,9 @@
 
 
       } else {
-        // Desktop style: fill the iframe viewport by default.
-        fullscreenContainer.style.width = "100%";
-        fullscreenContainer.style.height = "100%";
+        // Desktop style: Render the game canvas container in a window that can be maximized to fullscreen:
+        fullscreenContainer.style.width = "960px";
+        fullscreenContainer.style.height = "600px";
       }
 
 
@@ -167,12 +134,10 @@
             loadingContainer.style.display = "none";
           }
         }).then((unityInstance) => {
-                // The default Unity footer/fullscreen button was removed.
-                // Fullscreen is controlled by the Genius Realms player page.
-                const unityFullscreenButton = document.querySelector("#unity-fullscreen-button");
-                if (unityFullscreenButton) {
-                  unityFullscreenButton.onclick = () => unityInstance.SetFullscreen(1);
-                }
+                document.querySelector("#unity-fullscreen-button").onclick = () => {
+                  unityInstance.SetFullscreen(1);
+                };
+
               }).catch((message) => {
                 alert(message);
               });
