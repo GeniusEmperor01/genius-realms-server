@@ -107,6 +107,8 @@
         document.addEventListener('DOMContentLoaded', () => document.body.append(button), {once:true});
       })();
 
+      if (window.self !== window.top) document.documentElement.classList.add('unity-embedded');
+
       let canvas = document.querySelector("#unity-canvas");
       let fullscreenContainer = document.querySelector("#unity-fullscreen-container");
 
