@@ -839,13 +839,6 @@ html .reel-frame{max-width:max(320px,calc((100vh - 180px) * 16 / 9));margin-inli
   border-radius:3px;
   background:#e9edf0;
 }
-.capability-line-icon{
-  fill:none;
-  stroke:#d8c59f;
-  stroke-width:1.55;
-  stroke-linecap:round;
-  stroke-linejoin:round;
-}
 @media(max-width:700px){
   .capability-list{
     display:grid;
