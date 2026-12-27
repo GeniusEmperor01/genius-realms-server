@@ -679,7 +679,7 @@ function showReelFallback(message) {
   link.href = safeUrl($('hero-reel-link')?.href) || 'https://youtu.be/' + showreelVideoId;
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
-  link.textContent = 'WATCH ON YOUTUBE ↗';
+  link.innerHTML = 'WATCH ON YOUTUBE ' + iconSvg('up');
 
   fallback.append(note, link);
   wrap.replaceChildren(fallback);
