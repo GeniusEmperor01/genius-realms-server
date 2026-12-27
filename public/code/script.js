@@ -13,6 +13,7 @@ let currentFilter = 'all';
 let modelRoot = null;
 let scene, camera, renderer, controls, wireMaterial;
 let currentView = 'solid';
+let modelTransitionFrame = 0;
 let cameraHome = null;
 let showreelFrame = null;
 let showreelVideoId = 'N2yVij9h-Y8';
@@ -767,15 +768,52 @@ function disposeModel(root) {
 
 function setModelMode(mode) {
   currentView = mode;
-  if (modelRoot) {
-    modelRoot.traverse(object => {
-      if (!object.isMesh) return;
-      if (!object.userData.originalMaterial) object.userData.originalMaterial = object.material;
-      object.material = mode === 'wireframe' ? wireMaterial : object.userData.originalMaterial;
-    });
-  }
   $('solid-button').classList.toggle('active',mode === 'solid');
   $('wire-button').classList.toggle('active',mode === 'wireframe');
+  if (!modelRoot) return;
+
+  if (modelTransitionFrame) cancelAnimationFrame(modelTransitionFrame);
+  const start = performance.now();
+  const duration = 360;
+  const target = mode === 'wireframe' ? 1 : 0;
+  const meshes = [];
+  modelRoot.traverse(object => {
+    if (object.isMesh && object.userData.wireOverlay) meshes.push(object);
+  });
+  const animate = now => {
+    const linear = Math.min(1,(now-start)/duration);
+    const eased = linear*linear*(3-2*linear);
+    const blend = (object, target) => {
+      const solidMaterials = Array.isArray(object.material) ? object.material : [object.material];
+      solidMaterials.forEach((material,index) => {
+        const base = object.userData.solidBase[index];
+        material.transparent = target > 0 || base.transparent;
+        material.opacity = base.opacity * (1-target);
+        material.depthWrite = target < 1 ? base.depthWrite : false;
+      });
+      const wireMaterials = Array.isArray(object.userData.wireOverlay.material) ? object.userData.wireOverlay.material : [object.userData.wireOverlay.material];
+      wireMaterials.forEach(material => { material.opacity = target; });
+    };
+    meshes.forEach(object => blend(object,target*eased + (object.userData.modeStart || 0)*(1-eased)));
+    if (linear < 1) modelTransitionFrame = requestAnimationFrame(animate);
+    else {
+      meshes.forEach(object => {
+        const solidMaterials = Array.isArray(object.material) ? object.material : [object.material];
+        solidMaterials.forEach((material,index) => {
+          const base = object.userData.solidBase[index];
+          material.opacity = base.opacity*(1-target);
+          material.transparent = target > 0 || base.transparent;
+          material.depthWrite = target < 1 ? base.depthWrite : false;
+        });
+        const wireMaterials = Array.isArray(object.userData.wireOverlay.material) ? object.userData.wireOverlay.material : [object.userData.wireOverlay.material];
+        wireMaterials.forEach(material => { material.opacity = target; });
+        object.userData.modeStart = target;
+      });
+      modelTransitionFrame = 0;
+    }
+  };
+  meshes.forEach(object => { object.userData.modeStart = object.userData.modeStart ?? (mode === 'wireframe' ? 0 : 1); });
+  modelTransitionFrame = requestAnimationFrame(animate);
 }
 
 function resetCamera() {
@@ -842,7 +880,28 @@ function loadModel(item) {
     const scale = 2.5 / longest;
     modelRoot.scale.setScalar(scale);
     modelRoot.position.set(-center.x*scale,-center.y*scale,-center.z*scale);
-    modelRoot.traverse(object => { if (object.isMesh) { object.castShadow = true; object.receiveShadow = true; object.userData.originalMaterial = object.material; } });
+    const meshList = [];
+    modelRoot.traverse(object => { if (object.isMesh && !object.userData.isWireOverlay) meshList.push(object); });
+    meshList.forEach(object => {
+      object.castShadow = true;
+      object.receiveShadow = true;
+      const solidMaterials = Array.isArray(object.material) ? object.material : [object.material];
+      object.userData.solidBase = solidMaterials.map(material => ({
+        opacity: material.opacity,
+        transparent: material.transparent,
+        depthWrite: material.depthWrite
+      }));
+      const wireMaterials = solidMaterials.map(() => new THREE.MeshBasicMaterial({
+        color:0xd4b16b,wireframe:true,transparent:true,opacity:0,depthWrite:false
+      }));
+      const wireOverlay = new THREE.Mesh(object.geometry,Array.isArray(object.material) ? wireMaterials : wireMaterials[0]);
+      wireOverlay.name = 'Wireframe Transition Overlay';
+      wireOverlay.userData.isWireOverlay = true;
+      wireOverlay.renderOrder = 2;
+      object.add(wireOverlay);
+      object.userData.wireOverlay = wireOverlay;
+      object.userData.modeStart = 0;
+    });
     const distance = Math.max(3.5,longest * scale * 2.7);
     camera.position.set(distance*.9,distance*.62,distance);
     controls.target.set(0,0,0);
@@ -1034,7 +1093,7 @@ async function boot() {
 const mobilePortfolioQuery = window.matchMedia('(max-width: 700px)');
 if (mobilePortfolioQuery.addEventListener) mobilePortfolioQuery.addEventListener('change', renderProjects);
 else mobilePortfolioQuery.addListener(renderProjects);
-  setupViewer();
+  await setupViewer();
   renderModelList();
   setupFilters();
   setupModal();
