@@ -184,6 +184,7 @@ function startGameDisplayFps(output) {
 
 let mobileGameSession = null;
 let mobileGameHistoryPushed = false;
+let mobileGameFullscreenEntered = false;
 // Keep fullscreen and orientation APIs out of the mobile launch path while isolating
 // the iframe lifecycle issue reported on phones.
 // Set true only if the isolated overlay/iframe test still crashes on the target phone.
@@ -314,14 +315,8 @@ function setMobileGameOrientationHint() {
 function mountMobileGameFrame() {
   const session = mobileGameSession;
   if (!session || !session.active) return;
-  // Never replace or recreate a live Unity iframe. Orientation changes only
-  // update the portrait hint and must not start a second Unity runtime.
-  if (session.frame?.isConnected) {
-    try { session.frame.contentWindow?.focus(); } catch {}
-    return;
-  }
   const host = $('mobile-game-frame-host');
-  if (host.querySelector('iframe')) return;
+  host.replaceChildren();
   const frame = document.createElement('iframe');
   frame.className = 'mobile-game-frame';
   frame.title = 'Hovercraft Racing mobile game';
@@ -349,21 +344,14 @@ function showMobileGameError(message) {
 
 function launchMobileGame(project) {
   if (mobileGameSession?.active) return;
-  // Fallback mode: navigate to the standalone game page instead of embedding
-  // the game inside the portfolio overlay.
-  if (MOBILE_GAME_OPEN_STANDALONE_PAGE) {
-    window.location.assign(new URL('./game.html', document.baseURI).href);
-    return;
-  }
   const url = safeUrl(project.embedUrl);
   if (!url) return;
 
   const overlay = $('mobile-game-overlay');
-  const scrollY = window.scrollY;
-  mobileGameSession = {active:true,url,frame:null,scrollY,quitResolver:null,closing:false};
-  mobileGameHistoryPushed = false;
   suspendPortfolioForGame();
-  
+  const scrollY = window.scrollY;
+  mobileGameSession = {active:true,url,frame:null,scrollY,quitResolver:null};
+  mobileGameFullscreenEntered = false;
 
   // Freeze the document at its current scroll position while the game owns touch input.
   mobileGameSession.bodyStyle = document.body.style.cssText;
@@ -386,8 +374,19 @@ function launchMobileGame(project) {
   $('mobile-game-progress-text').textContent = 'STARTING GAME…';
   setMobileGameOrientationHint();
 
-  // Step 2 isolation: do not request fullscreen or lock orientation.
-  // The fixed overlay already fills the visual viewport on mobile.
+  // These calls are made directly from the player's tap. iOS may reject both;
+  // the fixed overlay remains the fullscreen fallback.
+  try {
+    if (overlay.requestFullscreen) {
+      overlay.requestFullscreen().then(() => {
+        mobileGameFullscreenEntered = true;
+        return screen.orientation?.lock?.('landscape');
+      }).catch(() => {});
+    } else {
+      const orientationLock = screen.orientation?.lock?.('landscape');
+      orientationLock?.catch(() => {});
+    }
+  } catch {}
   try {
     history.pushState({...history.state,mobileGameOverlay:true},'',location.href);
     mobileGameHistoryPushed = true;
@@ -398,8 +397,7 @@ function launchMobileGame(project) {
 
 async function closeMobileGame(options = {}) {
   const session = mobileGameSession;
-  if (!session?.active || session.closing) return;
-  session.closing = true;
+  if (!session?.active) return;
   session.active = false;
   $('mobile-game-status').textContent = 'CLOSING';
   const frame = session.frame;
@@ -413,7 +411,12 @@ async function closeMobileGame(options = {}) {
   if (frame) frame.src = 'about:blank';
   $('mobile-game-frame-host').replaceChildren();
 
-  // Fullscreen/orientation APIs are disabled during this diagnostic pass.
+  if (document.fullscreenElement === $('mobile-game-overlay') && document.exitFullscreen) {
+    try { await document.exitFullscreen(); } catch {}
+  }
+  mobileGameFullscreenEntered = false;
+  try { screen.orientation?.unlock?.(); } catch {}
+
   const overlay = $('mobile-game-overlay');
   overlay.classList.remove('is-open','is-portrait');
   overlay.setAttribute('aria-hidden','true');
@@ -460,9 +463,13 @@ window.addEventListener('message', event => {
 window.addEventListener('popstate',() => {
   if (mobileGameSession?.active) closeMobileGame({fromPop:true});
 });
-// Rotation only changes the hint overlay; it never remounts the iframe.
-window.addEventListener('orientationchange',setMobileGameOrientationHint,{passive:true});
-window.addEventListener('resize',setMobileGameOrientationHint,{passive:true});
+window.addEventListener('orientationchange',setMobileGameOrientationHint);
+window.addEventListener('resize',setMobileGameOrientationHint);
+document.addEventListener('fullscreenchange',() => {
+  if (mobileGameSession?.active && mobileGameFullscreenEntered && !document.fullscreenElement) {
+    closeMobileGame({fromFullscreen:true});
+  }
+});
 document.addEventListener('keydown',event => {
   if (event.key === 'Escape' && mobileGameSession?.active) closeMobileGame();
 });
@@ -1153,16 +1160,7 @@ function loadModel(item) {
 }
 function setupModal() {
   $('mobile-game-exit').addEventListener('click',() => closeMobileGame());
-  $('mobile-game-retry').addEventListener('click',() => {
-    if (!mobileGameSession?.active) return;
-    const frame = mobileGameSession.frame;
-    if (frame?.isConnected) {
-      frame.src = 'about:blank';
-      mobileGameSession.frame = null;
-      frame.remove();
-    }
-    mountMobileGameFrame();
-  });
+  $('mobile-game-retry').addEventListener('click',mountMobileGameFrame);
   $('modal-close').addEventListener('click',closeProject);
   $('project-modal').addEventListener('click',event => { if (event.target.matches('[data-close-modal]')) closeProject(); });
   window.addEventListener('keydown',event => { if (event.key === 'Escape') closeProject(); });
@@ -1387,10 +1385,7 @@ function updateProjectCarousel() {
       const gameImage = card.querySelector('.project-image');
       const mobileGame = window.matchMedia('(max-width: 700px)').matches;
       let gameFrame = card.querySelector('.project-game-frame');
-      if (gameUrl && mobileGame && gameFrame) {
-        gameFrame.src = 'about:blank';
-        gameFrame.remove();
-      }
+      if (gameUrl && mobileGame && gameFrame) gameFrame.remove();
       if (gameUrl && !mobileGame && offset === 0 && !gameFrame) {
         gameFrame = document.createElement('iframe');
         gameFrame.className = 'project-game-frame';
@@ -1401,15 +1396,10 @@ function updateProjectCarousel() {
         gameFrame.setAttribute('allow', 'autoplay; fullscreen; gamepad; xr-spatial-tracking');
         gameImage.append(gameFrame);
       } else if (gameUrl && (mobileGame || offset !== 0) && gameFrame) {
-        gameFrame.src = 'about:blank';
         gameFrame.remove();
       }
       const video = card.querySelector('video');
       if (video) {
-        if (mobileGameSession?.active) {
-          video.pause();
-          return;
-        }
         if (offset === 0) {
           if (video.ended) video.currentTime = 0;
           const playAttempt = video.play();
