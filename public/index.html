@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=gr-monogram-2">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./code/style.css?v=skills-icons-2">
+<link rel="stylesheet" href="./code/style.css?v=contact-redesign-1">
 <script>
 (() => {
   const retry = new URLSearchParams(location.search).get('viewerRetry');
@@ -23,7 +23,7 @@
   document.write('<script type="importmap">' + JSON.stringify(map).replace(/</g, '\\u003c') + '<\/script>');
 })();
 </script>
-<script type="module" src="./code/script.js?v=3d-viewer-wipe-1"></script>
+<script type="module" src="./code/script.js?v=contact-redesign-1"></script>
 </head>
 <body>
 <div class="announcement"><span>INDEPENDENT CREATIVE STUDIO</span><span>LAGOS, NIGERIA <i class="availability-dot"></i></span></div>
@@ -46,7 +46,51 @@
 <span><img class="capability-icon" src="./icons/web-development.svg?v=skills-icons-2" alt="">Web Development</span>
 </div></div></div></section>
 
-<section class="contact-section reveal-section" id="contact"><div class="section-shell contact-inner"><div class="contact-heading"><p class="eyebrow">06 / START A PROJECT</p><h2>Have something<br>in <em>mind?</em></h2><p class="contact-intro">Tell me what you're working on. Let's make something worth remembering.</p><div class="contact-direct"><span class="contact-direct-label">DIRECT CONTACT</span><a id="contact-email" href="mailto:geniusomojasola@gmail.com">geniusomojasola@gmail.com ↗</a><div class="contact-links"><a id="contact-youtube" href="https://www.youtube.com/@geniusrealms" target="_blank" rel="noreferrer">YouTube ↗</a><a id="contact-whatsapp" href="https://wa.me/2348119809701" target="_blank" rel="noreferrer">WhatsApp ↗</a><a href="https://github.com/GeniusEmperor01" target="_blank" rel="noreferrer">GitHub ↗</a></div></div></div><form class="contact-form" id="contact-form"><input type="text" name="_honey" tabindex="-1" autocomplete="off" class="contact-honeypot" aria-hidden="true"><div class="contact-form-top"><span>PROJECT INQUIRY</span><span>GR / 005</span></div><div class="contact-fields-two"><label>Your name<input name="name" type="text" autocomplete="name" placeholder="Your name" required maxlength="100"></label><label>Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="160"></label></div><label>What do you need help with?<select name="service" required><option value="" disabled selected>Select a service</option><option>3D Modelling / Rendering</option><option>Animation / Rigging</option><option>Video Editing / VFX</option><option>Game Development</option><option>Web Development</option><option>Something else</option></select></label><label>Project budget <span class="optional-label">OPTIONAL</span><select name="budget"><option value="Not specified">Prefer not to say</option><option>Under $100</option><option>$100 – $300</option><option>$300 – $700</option><option>$700 – $1,500</option><option>$1,500+</option><option>Let's discuss</option></select></label><label>Tell me about the project<textarea name="message" rows="5" placeholder="A few details about the project..." required minlength="10" maxlength="5000"></textarea></label><div class="contact-submit-row"><p id="contact-form-note">Your inquiry is sent securely.</p><button class="button button-gold contact-submit" type="submit">Send inquiry <span>↗</span></button></div><p class="contact-form-status" id="contact-form-status" role="status" aria-live="polite"></p></form></div></section>
+<section class="contact-section reveal-section" id="contact">
+  <div class="section-shell contact-inner">
+    <div class="contact-copy">
+      <div class="contact-heading">
+        <p class="eyebrow">05 / START A PROJECT</p>
+        <h2>Have something<br>in <em>mind?</em></h2>
+        <p class="contact-intro">Tell me what you're working on. Let's make something worth remembering.</p>
+      </div>
+      <div class="contact-direct">
+        <span class="contact-direct-label">QUICK CONTACT</span>
+        <a class="contact-whatsapp" id="contact-whatsapp" href="https://wa.me/2348119809701" target="_blank" rel="noreferrer">
+          <img src="./icons/whatsapp.svg?v=contact-redesign-1" alt="">
+          <span>Message me on WhatsApp</span>
+          <span class="contact-action-arrow" aria-hidden="true">↗</span>
+        </a>
+        <div class="contact-email-row">
+          <span class="contact-email-icon" aria-hidden="true"><img src="./icons/mail.svg?v=contact-redesign-1" alt=""></span>
+          <a class="contact-email-link" id="contact-email" href="mailto:geniusomojasola@gmail.com">geniusomojasola@gmail.com</a>
+          <button class="contact-copy-button" id="contact-copy-email" type="button">Copy</button>
+        </div>
+        <div class="contact-socials" aria-label="Social links">
+          <a class="contact-social-button" id="contact-youtube" href="https://www.youtube.com/@geniusrealms" target="_blank" rel="noreferrer">
+            <img src="./icons/youtube.svg?v=contact-redesign-1" alt=""><span>YouTube</span><span class="contact-action-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="contact-social-button" href="https://github.com/GeniusEmperor01" target="_blank" rel="noreferrer">
+            <img src="./icons/github.svg?v=contact-redesign-1" alt=""><span>GitHub</span><span class="contact-action-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+    <form class="contact-form" id="contact-form">
+      <input type="text" name="_honey" tabindex="-1" autocomplete="off" class="contact-honeypot" aria-hidden="true">
+      <div class="contact-form-top"><span>PROJECT INQUIRY</span><span>GR / 005</span></div>
+      <div class="contact-fields-two">
+        <label>Your name<input name="name" type="text" autocomplete="name" placeholder="Your name" required maxlength="100"></label>
+        <label>Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="160"></label>
+      </div>
+      <label>What do you need help with?<select name="service" required><option value="" disabled selected>Select a service</option><option>3D Modelling / Rendering</option><option>Animation / Rigging</option><option>Video Editing / VFX</option><option>Game Development</option><option>Web Development</option><option>Something else</option></select></label>
+      <label>Project budget <span class="optional-label">OPTIONAL</span><select name="budget"><option value="Not specified">Prefer not to say</option><option>Under $100</option><option>$100 – $300</option><option>$300 – $700</option><option>$700 – $1,500</option><option>$1,500+</option><option>Let's discuss</option></select></label>
+      <label>Tell me about the project<textarea name="message" rows="5" placeholder="A few details about the project..." required minlength="10" maxlength="5000"></textarea></label>
+      <div class="contact-submit-row"><p id="contact-form-note">Your inquiry is sent securely.</p><button class="button button-gold contact-submit" type="submit">Send inquiry <span>↗</span></button></div>
+      <p class="contact-form-status" id="contact-form-status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
 </main>
 <footer class="site-footer"><a class="brand" href="#top"><span class="brand-mark">GR</span><span class="brand-name">GENIUS REALMS</span></a><span>© <span id="year"></span> OMOJASOLA SOLOMON</span><a href="./admin.html">CONTENT DESK ↗</a><a href="#top">BACK TO TOP ↑</a></footer>
 <div class="mobile-game-overlay" id="mobile-game-overlay" hidden aria-hidden="true">

@@ -1268,6 +1268,45 @@ function setupModal() {
   window.addEventListener('keydown',event => { if (event.key === 'Escape') closeProject(); });
 }
 
+function setupContactCopy() {
+  const button = $('contact-copy-email');
+  const emailLink = $('contact-email');
+  if (!button || !emailLink) return;
+  let resetTimer = 0;
+  button.addEventListener('click', async () => {
+    try {
+      const email = (emailLink.getAttribute('href') || '').replace(/^mailto:/i, '');
+      if (!email) throw new Error('No email address is configured.');
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(email);
+      } else {
+        const temporary = document.createElement('textarea');
+        temporary.value = email;
+        temporary.setAttribute('readonly', '');
+        temporary.style.position = 'fixed';
+        temporary.style.opacity = '0';
+        document.body.append(temporary);
+        temporary.select();
+        const copied = document.execCommand('copy');
+        temporary.remove();
+        if (!copied) throw new Error('Clipboard copy was not available.');
+      }
+      button.textContent = 'Copied';
+      button.classList.add('is-copied');
+      window.clearTimeout(resetTimer);
+      resetTimer = window.setTimeout(() => {
+        button.textContent = 'Copy';
+        button.classList.remove('is-copied');
+      }, 1800);
+    } catch (error) {
+      console.warn('Could not copy contact email:', error);
+      button.textContent = 'Select email';
+      window.clearTimeout(resetTimer);
+      resetTimer = window.setTimeout(() => { button.textContent = 'Copy'; }, 1800);
+    }
+  });
+}
+
 function setupContactForm() {
   const form = $('contact-form');
   if (!form) return;
@@ -1430,6 +1469,7 @@ async function boot() {
   applyProfile();
   setupShowreelControls();
   setupContactForm();
+  setupContactCopy();
   renderProjects();
 
 const mobilePortfolioQuery = window.matchMedia('(max-width: 700px)');
