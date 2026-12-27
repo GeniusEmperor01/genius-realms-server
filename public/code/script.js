@@ -1102,8 +1102,14 @@ function loadModel(item) {
     modelRoot.scale.setScalar(scale);
     modelRoot.position.set(-center.x*scale,-center.y*scale,-center.z*scale);
 
+    // Snapshot the original meshes before adding overlays. Traversing while
+    // mutating the scene graph would visit each newly-added overlay and create
+    // another overlay recursively until the call stack overflows.
+    const originalMeshes = [];
     modelRoot.traverse(object => {
-      if (!object.isMesh) return;
+      if (object.isMesh && !object.userData.isWireOverlay) originalMeshes.push(object);
+    });
+    originalMeshes.forEach(object => {
       object.castShadow = true;
       object.receiveShadow = true;
       const original = Array.isArray(object.material) ? object.material : [object.material];
