@@ -202,6 +202,7 @@ let viewerWindowResizeHandler = null;
 let viewerIsSuspended = false;
 
 function suspendPortfolioForGame() {
+  window.dispatchEvent(new CustomEvent('genius:game-start'));
   // Pause and unload every HTML video before starting Unity. Calling load()
   // after removing sources releases the media pipeline and decoder buffers.
   suspendedPageMedia = Array.from(document.querySelectorAll('video')).map(video => {
@@ -292,6 +293,8 @@ async function restorePortfolioAfterGame() {
   });
 
   if (document.querySelector('.showreel-section')) setupShowreelPlayer();
+
+  window.dispatchEvent(new CustomEvent('genius:game-end'));
 
   if (suspendedViewerModel) {
     const model = suspendedViewerModel;
