@@ -14,6 +14,8 @@ let modelRoot = null;
 let scene, camera, renderer, controls, wireMaterial;
 let currentView = 'solid';
 let modelTransitionFrame = 0;
+let modelLoadToken = 0;
+let selectedModel = null;
 let cameraHome = null;
 let showreelFrame = null;
 let showreelVideoId = 'N2yVij9h-Y8';
@@ -672,10 +674,20 @@ function setupFilters() {
 }
 
 async function setupViewer() {
+  const retryButton = $('viewer-retry');
+  if (retryButton && !retryButton.dataset.bound) {
+    retryButton.dataset.bound = 'true';
+    retryButton.addEventListener('click', () => {
+      if (scene && selectedModel) {
+        loadModel(selectedModel);
+        return;
+      }
+      const url = new URL(window.location.href);
+      url.searchParams.set('viewerRetry', String(Date.now()));
+      window.location.replace(url.href);
+    });
+  }
   try {
-    // Resolve all Three.js modules through the import map in index.html.
-    // The addon modules import the bare specifier "three", so importing them
-    // by their mapped names avoids CDN module-resolution failures.
     const [threeModule, gltfModule, orbitModule] = await Promise.all([
       import('three'),
       import('three/addons/loaders/GLTFLoader.js'),
@@ -685,92 +697,133 @@ async function setupViewer() {
     GLTFLoader = gltfModule.GLTFLoader;
     OrbitControls = orbitModule.OrbitControls;
 
-  const canvas = $('model-canvas');
-  const viewport = $('model-viewport');
-  renderer = new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,1.5));
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
-  scene = new THREE.Scene();
-  camera = new THREE.PerspectiveCamera(38,1,.01,1000);
-  camera.position.set(3,2.1,3.6);
-  controls = new OrbitControls(camera,canvas);
-  controls.enableDamping = true;
-  controls.dampingFactor = .065;
-  controls.minDistance = .35;
-  controls.maxDistance = 30;
-  controls.target.set(0,0,0);
-  scene.add(new THREE.HemisphereLight(0xd9c8a5,0x24201a,2.1));
-  const key = new THREE.DirectionalLight(0xffe4b0,3.0);
-  key.position.set(4,7,5);
-  scene.add(key);
-  const fill = new THREE.DirectionalLight(0xffffff,1.1);
-  fill.position.set(-5,2,-4);
-  scene.add(fill);
-  const grid = new THREE.GridHelper(12,24,0x8b7040,0x3d3425);
-  grid.position.y = -1.35;
-  grid.material.transparent = true;
-  grid.material.opacity = .23;
-  scene.add(grid);
-  wireMaterial = new THREE.MeshBasicMaterial({color:0xd4b16b,wireframe:true,transparent:true,opacity:.95});
-  const resize = () => {
-    const width = viewport.clientWidth;
-    const height = viewport.clientHeight;
-    if (!width || !height) return;
-    renderer.setSize(width,height,false);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-  };
-  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(viewport);
-  else window.addEventListener('resize',resize,{passive:true});
-  resize();
-  renderer.render(scene,camera);
-  let viewerFrame = 0;
-  let viewerVisible = false;
-  const renderViewer = () => {
-    if (!viewerVisible) return;
-    controls.update();
-    renderer.render(scene,camera);
-    viewerFrame = requestAnimationFrame(renderViewer);
-  };
-  const viewerVisibility = new IntersectionObserver(entries => {
-    viewerVisible = entries[0].isIntersecting;
-    if (viewerVisible && !viewerFrame) renderViewer();
-    else if (!viewerVisible && viewerFrame) {
-      cancelAnimationFrame(viewerFrame);
-      viewerFrame = 0;
+    const canvas = $('model-canvas');
+    const viewport = $('model-viewport');
+    if (!canvas || !viewport) throw new Error('Viewer elements are missing.');
+    renderer = new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,1.5));
+    canvas.addEventListener('webglcontextlost',event => {
+      event.preventDefault();
+      $('viewer-status').textContent = '3D PREVIEW PAUSED';
+      $('viewer-empty').style.display = 'flex';
+      $('viewer-empty').querySelector('p').textContent = 'The graphics context was interrupted. Retry the 3D preview.';
+      $('viewer-error-actions').hidden = false;
+      if ($('viewer-retry')) $('viewer-retry').textContent = '↻ RETRY 3D VIEWER';
+    },false);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(38,1,.01,1000);
+    camera.position.set(3,2.1,3.6);
+    controls = new OrbitControls(camera,canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = .065;
+    controls.minDistance = .35;
+    controls.maxDistance = 30;
+    controls.target.set(0,0,0);
+    scene.add(new THREE.HemisphereLight(0xd9c8a5,0x24201a,2.1));
+    const key = new THREE.DirectionalLight(0xffe4b0,3.0);
+    key.position.set(4,7,5);
+    scene.add(key);
+    const fill = new THREE.DirectionalLight(0xffffff,1.1);
+    fill.position.set(-5,2,-4);
+    scene.add(fill);
+    const grid = new THREE.GridHelper(12,24,0x8b7040,0x3d3425);
+    grid.position.y = -1.35;
+    grid.material.transparent = true;
+    grid.material.opacity = .23;
+    scene.add(grid);
+
+    const resize = () => {
+      const width = viewport.clientWidth;
+      const height = viewport.clientHeight;
+      if (!width || !height) return;
+      renderer.setSize(width,height,false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.render(scene,camera);
+    };
+    if ('ResizeObserver' in window) new ResizeObserver(resize).observe(viewport);
+    else window.addEventListener('resize',resize,{passive:true});
+    resize();
+
+    let viewerFrame = 0;
+    let viewerVisible = true;
+    const renderViewer = () => {
+      if (!viewerVisible || document.hidden) { viewerFrame = 0; return; }
+      controls.update();
+      renderer.render(scene,camera);
+      viewerFrame = requestAnimationFrame(renderViewer);
+    };
+    if ('IntersectionObserver' in window) {
+      const viewerVisibility = new IntersectionObserver(entries => {
+        viewerVisible = entries[0].isIntersecting;
+        if (viewerVisible && !viewerFrame && !document.hidden) renderViewer();
+        else if (!viewerVisible && viewerFrame) {
+          cancelAnimationFrame(viewerFrame);
+          viewerFrame = 0;
+        }
+      }, {threshold:0.01});
+      viewerVisibility.observe(viewport);
     }
-  }, {threshold: 0.01});
-  viewerVisibility.observe(viewport);
-  $('solid-button').addEventListener('click',() => setModelMode('solid'));
-  $('wire-button').addEventListener('click',() => setModelMode('wireframe'));
-  $('reset-view').addEventListener('click',resetCamera);
+    document.addEventListener('visibilitychange',() => {
+      if (document.hidden && viewerFrame) { cancelAnimationFrame(viewerFrame); viewerFrame = 0; }
+      else if (!document.hidden && viewerVisible && !viewerFrame) renderViewer();
+    });
+    if (!('IntersectionObserver' in window) || viewport.getBoundingClientRect().top < window.innerHeight) renderViewer();
+
+    $('solid-button').addEventListener('click',() => setModelMode('solid'));
+    $('wire-button').addEventListener('click',() => setModelMode('wireframe'));
+    $('reset-view').addEventListener('click',resetCamera);
+    $('viewer-error-actions').hidden = true;
+    $('viewer-empty').style.display = 'flex';
+    $('viewer-empty').querySelector('p').textContent = 'Select a model to inspect it';
+    $('viewer-status').textContent = 'VIEWER READY / SELECT A MODEL';
   } catch (error) {
-    console.warn('3D model viewer unavailable; portfolio content remains active:', error);
+    console.error('3D viewer initialization failed:',error);
     const status = $('viewer-status');
     const empty = $('viewer-empty');
     if (status) status.textContent = '3D VIEWER UNAVAILABLE';
     if (empty) {
       empty.style.display = 'flex';
       const message = empty.querySelector('p');
-      if (message) message.textContent = '3D preview could not load: ' + (error?.message || 'module initialization failed');
+      if (message) message.textContent = /webgl|context|renderer/i.test(error?.message || '')
+        ? '3D preview is not supported by this browser or device.'
+        : 'The 3D preview could not start. Check your connection and try again.';
     }
+    if ($('viewer-error-actions')) $('viewer-error-actions').hidden = false;
   }
 }
-
 function disposeModel(root) {
   if (!root) return;
+  const geometries = new Set();
+  const materials = new Set();
+  const textures = new Set();
   root.traverse(object => {
-    if (object.geometry) object.geometry.dispose();
+    if (object.geometry) geometries.add(object.geometry);
     if (object.material) {
-      const materials = Array.isArray(object.material) ? object.material : [object.material];
-      materials.forEach(material => { if (material !== wireMaterial) material.dispose(); });
+      const list = Array.isArray(object.material) ? object.material : [object.material];
+      list.forEach(material => {
+        if (!material || material === wireMaterial) return;
+        materials.add(material);
+        for (const value of Object.values(material)) {
+          if (value && value.isTexture) textures.add(value);
+        }
+        if (material.uniforms) {
+          for (const uniform of Object.values(material.uniforms)) {
+            const value = uniform?.value;
+            if (value?.isTexture) textures.add(value);
+          }
+        }
+      });
     }
   });
-  scene.remove(root);
+  scene?.remove(root);
+  geometries.forEach(geometry => geometry.dispose());
+  materials.forEach(material => material.dispose());
+  textures.forEach(texture => texture.dispose());
 }
-
 function setModelMode(mode) {
   currentView = mode;
   $('solid-button').classList.toggle('active',mode === 'solid');
@@ -788,18 +841,18 @@ function setModelMode(mode) {
   const animate = now => {
     const linear = Math.min(1,(now-start)/duration);
     const eased = linear*linear*(3-2*linear);
-    const blend = (object, target) => {
+    const blend = (object, amount) => {
       const solidMaterials = Array.isArray(object.material) ? object.material : [object.material];
       solidMaterials.forEach((material,index) => {
         const base = object.userData.solidBase[index];
-        material.transparent = target > 0 || base.transparent;
-        material.opacity = base.opacity * (1-target);
-        material.depthWrite = target < 1 ? base.depthWrite : false;
+        material.transparent = amount > 0 || base.transparent;
+        material.opacity = base.opacity * (1-amount);
+        material.depthWrite = amount < 1 ? base.depthWrite : false;
       });
       const wireMaterials = Array.isArray(object.userData.wireOverlay.material) ? object.userData.wireOverlay.material : [object.userData.wireOverlay.material];
-      wireMaterials.forEach(material => { material.opacity = target; });
+      wireMaterials.forEach(material => { material.opacity = amount; });
     };
-    meshes.forEach(object => blend(object,target*eased + (object.userData.modeStart || 0)*(1-eased)));
+    meshes.forEach(object => blend(object,target*eased + object.userData.modeStart*(1-eased)));
     if (linear < 1) modelTransitionFrame = requestAnimationFrame(animate);
     else {
       meshes.forEach(object => {
@@ -817,7 +870,7 @@ function setModelMode(mode) {
       modelTransitionFrame = 0;
     }
   };
-  meshes.forEach(object => { object.userData.modeStart = object.userData.modeStart ?? (mode === 'wireframe' ? 0 : 1); });
+  meshes.forEach(object => { object.userData.modeStart = object.userData.modeStart ?? 0; });
   modelTransitionFrame = requestAnimationFrame(animate);
 }
 
@@ -864,67 +917,100 @@ function renderModelList() {
 }
 
 function loadModel(item) {
+  const token = ++modelLoadToken;
+  selectedModel = item;
   if (!scene || !GLTFLoader || !THREE) {
     $('viewer-status').textContent = '3D VIEWER UNAVAILABLE';
+    $('viewer-empty').style.display = 'flex';
+    $('viewer-empty').querySelector('p').textContent = 'The 3D viewer is unavailable. Try reloading it.';
+    $('viewer-error-actions').hidden = false;
     return;
   }
-  const url = safeUrl(new URL(item.src,window.location.href).href);
-  if (!url) { $('viewer-status').textContent = 'ERROR / INVALID MODEL URL'; return; }
+  const base = new URL('./',document.baseURI);
+  const url = safeUrl(new URL(item.src,base).href);
+  if (!url) { $('viewer-status').textContent = 'MODEL PATH INVALID'; return; }
   $('viewer-title').textContent = escapeText(item.title).toUpperCase();
   $('viewer-status').textContent = 'LOADING / ' + escapeText(item.title).toUpperCase();
   $('viewer-empty').style.display = 'none';
+  $('viewer-progress').hidden = false;
+  $('viewer-progress-fill').style.width = '0%';
+  $('viewer-progress-fill').classList.remove('is-indeterminate');
+  $('viewer-error-actions').hidden = true;
+
+  // Remove the previous model immediately; a late response from it is discarded below.
+  disposeModel(modelRoot);
+  modelRoot = null;
+  cameraHome = null;
   const loader = new GLTFLoader();
   loader.load(url,gltf => {
-    disposeModel(modelRoot);
+    if (token !== modelLoadToken) { disposeModel(gltf.scene); return; }
     modelRoot = gltf.scene;
     scene.add(modelRoot);
     const bounds = new THREE.Box3().setFromObject(modelRoot);
     const size = bounds.getSize(new THREE.Vector3());
     const center = bounds.getCenter(new THREE.Vector3());
-    const longest = Math.max(size.x,size.y,size.z) || 1;
-    const scale = 2.5 / longest;
+    const sphere = bounds.getBoundingSphere(new THREE.Sphere());
+    const radius = Math.max(sphere.radius,0.001);
+    const scale = 2.5 / (Math.max(size.x,size.y,size.z) || 1);
     modelRoot.scale.setScalar(scale);
     modelRoot.position.set(-center.x*scale,-center.y*scale,-center.z*scale);
-    const meshList = [];
-    modelRoot.traverse(object => { if (object.isMesh && !object.userData.isWireOverlay) meshList.push(object); });
-    meshList.forEach(object => {
+
+    modelRoot.traverse(object => {
+      if (!object.isMesh) return;
       object.castShadow = true;
       object.receiveShadow = true;
-      const solidMaterials = Array.isArray(object.material) ? object.material : [object.material];
-      object.userData.solidBase = solidMaterials.map(material => ({
-        opacity: material.opacity,
-        transparent: material.transparent,
-        depthWrite: material.depthWrite
+      const original = Array.isArray(object.material) ? object.material : [object.material];
+      object.userData.solidBase = original.map(material => ({
+        opacity:material.opacity,transparent:material.transparent,depthWrite:material.depthWrite
       }));
-      const wireMaterials = solidMaterials.map(() => new THREE.MeshBasicMaterial({
-        color:0xd4b16b,wireframe:true,transparent:true,opacity:0,depthWrite:false
+      const wire = original.map(() => new THREE.MeshBasicMaterial({
+        color:0xd4b16b,wireframe:true,transparent:true,opacity:0,depthWrite:false,
+        polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1
       }));
-      const wireOverlay = new THREE.Mesh(object.geometry,Array.isArray(object.material) ? wireMaterials : wireMaterials[0]);
-      wireOverlay.name = 'Wireframe Transition Overlay';
-      wireOverlay.userData.isWireOverlay = true;
-      wireOverlay.renderOrder = 2;
-      object.add(wireOverlay);
-      object.userData.wireOverlay = wireOverlay;
+      const overlay = new THREE.Mesh(object.geometry,Array.isArray(object.material) ? wire : wire[0]);
+      overlay.name = 'Wireframe Transition Overlay';
+      overlay.userData.isWireOverlay = true;
+      overlay.renderOrder = 2;
+      object.add(overlay);
+      object.userData.wireOverlay = overlay;
       object.userData.modeStart = 0;
     });
-    const distance = Math.max(3.5,longest * scale * 2.7);
+
+    const fitDistance = radius*scale / Math.sin(THREE.MathUtils.degToRad(camera.fov*0.5));
+    const distance = Math.max(3.1,fitDistance*1.25);
     camera.position.set(distance*.9,distance*.62,distance);
     controls.target.set(0,0,0);
+    controls.minDistance = Math.max(0.2,radius*scale*.35);
+    controls.maxDistance = Math.max(20,radius*scale*12);
     controls.update();
     cameraHome = {position:camera.position.clone(),target:controls.target.clone()};
     setModelMode(currentView);
+    $('viewer-progress').hidden = true;
     $('viewer-status').textContent = 'LOADED / ' + escapeText(item.title).toUpperCase();
+    $('viewer-empty').style.display = 'none';
   },progress => {
-    if (progress.total) $('viewer-status').textContent = 'LOADING / ' + Math.round(progress.loaded/progress.total*100) + '%';
+    if (token !== modelLoadToken) return;
+    if (progress.total > 0) {
+      const percent = Math.min(100,Math.round(progress.loaded/progress.total*100));
+      $('viewer-progress-fill').classList.remove('is-indeterminate');
+      $('viewer-progress-fill').style.width = percent + '%';
+      $('viewer-status').textContent = 'LOADING / ' + percent + '%';
+    } else {
+      $('viewer-progress-fill').classList.add('is-indeterminate');
+      const mb = (progress.loaded/1048576).toFixed(1);
+      $('viewer-status').textContent = 'LOADING / ' + mb + ' MB RECEIVED';
+    }
   },error => {
+    if (token !== modelLoadToken) return;
     console.error('Model load failed:',error);
-    $('viewer-status').textContent = 'ERROR / MODEL LOAD FAILED';
+    $('viewer-progress').hidden = true;
+    $('viewer-status').textContent = 'MODEL COULD NOT LOAD';
     $('viewer-empty').style.display = 'flex';
-    const message = $('viewer-empty').querySelector('p');
-    if (message) message.textContent = 'Could not load ' + item.title + ': ' + (error?.message || 'check model file');
+    $('viewer-empty').querySelector('p').textContent = 'This model could not be loaded. Check your connection and try again.';
+    $('viewer-error-actions').hidden = false;
+    if ($('viewer-retry')) $('viewer-retry').textContent = '↻ RETRY MODEL';
   });
 }
-
 function setupModal() {
   $('mobile-game-exit').addEventListener('click',() => closeMobileGame());
   $('mobile-game-retry').addEventListener('click',mountMobileGameFrame);
