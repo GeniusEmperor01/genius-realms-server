@@ -72,7 +72,7 @@ import * as THREE from 'three';
       camera.lookAt(0, 0, -11);
       geometry = new THREE.PlaneGeometry(88, 88, mobile ? 48 : 88, mobile ? 48 : 88);
       material = new THREE.ShaderMaterial({
-        uniforms, vertexShader, fragmentShader, transparent:true,
+        uniforms, vertexShader, fragmentShader, transparent:true, wireframe:true,
         depthWrite:false, side:THREE.DoubleSide
       });
       terrain = new THREE.Mesh(geometry, material);
