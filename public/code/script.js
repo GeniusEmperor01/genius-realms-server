@@ -252,10 +252,15 @@ function launchMobileGame(project) {
 
   // These calls are made directly from the player's tap. iOS may reject both;
   // the fixed overlay remains the fullscreen fallback.
-  if (overlay.requestFullscreen) {
-    overlay.requestFullscreen().then(() => { mobileGameFullscreenEntered = true; }).catch(() => {});
-  }
-  if (screen.orientation?.lock) screen.orientation.lock('landscape').catch(() => {});
+  try {
+    if (overlay.requestFullscreen) {
+      overlay.requestFullscreen().then(() => { mobileGameFullscreenEntered = true; }).catch(() => {});
+    }
+  } catch {}
+  try {
+    const orientationLock = screen.orientation?.lock?.('landscape');
+    orientationLock?.catch(() => {});
+  } catch {}
   try {
     history.pushState({...history.state,mobileGameOverlay:true},'',location.href);
     mobileGameHistoryPushed = true;
@@ -305,9 +310,14 @@ async function closeMobileGame(options = {}) {
 
 window.addEventListener('message', event => {
   const session = mobileGameSession;
-  if (!session?.active || !session.frame || event.source !== session.frame.contentWindow || event.origin !== location.origin) return;
+  if (!session || !session.frame || event.source !== session.frame.contentWindow || event.origin !== location.origin) return;
   const data = event.data;
   if (!data || data.source !== 'genius-realms-hovercraft') return;
+  if (data.type === 'quit-complete') {
+    session.quitResolver?.();
+    return;
+  }
+  if (!session.active) return;
 
   if (data.type === 'progress') {
     const progress = Math.max(0,Math.min(1,Number(data.progress) || 0));
@@ -320,8 +330,6 @@ window.addEventListener('message', event => {
     $('mobile-game-loading').hidden = true;
   } else if (data.type === 'error') {
     showMobileGameError(data.message || 'The game failed to start.');
-  } else if (data.type === 'quit-complete') {
-    session.quitResolver?.();
   }
 });
 
