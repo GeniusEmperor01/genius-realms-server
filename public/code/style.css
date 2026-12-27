@@ -651,9 +651,6 @@ body{font-family:var(--sans);background:var(--bg);color:var(--ink)}
   min-width:100%!important;min-height:100%!important;max-width:none!important;max-height:none!important;
   display:block!important;border:0!important;margin:0!important;padding:0!important;pointer-events:auto!important;
 }
-@media(max-width:700px){
-  .project-card:has(.project-game-preview){display:none!important}
-}
 
 /* ===== Layout and readability fixes ===== */
 /* Readable small text */
