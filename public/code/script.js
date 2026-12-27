@@ -1,6 +1,6 @@
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+// Load the 3D dependencies only when initializing the model viewer. A CDN failure
+// must never prevent the rest of the portfolio from rendering.
+let THREE, GLTFLoader, OrbitControls;
 
 const DATA_PATH = new URL('./data/portfolio.json', window.location.href);
 const fallbackData = {
@@ -481,7 +481,17 @@ function setupFilters() {
   });
 }
 
-function setupViewer() {
+async function setupViewer() {
+  try {
+    const [threeModule, gltfModule, orbitModule] = await Promise.all([
+      import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'),
+      import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'),
+      import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js')
+    ]);
+    THREE = threeModule;
+    GLTFLoader = gltfModule.GLTFLoader;
+    OrbitControls = orbitModule.OrbitControls;
+
   const canvas = $('model-canvas');
   const viewport = $('model-viewport');
   renderer = new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
@@ -541,6 +551,17 @@ function setupViewer() {
   $('solid-button').addEventListener('click',() => setModelMode('solid'));
   $('wire-button').addEventListener('click',() => setModelMode('wireframe'));
   $('reset-view').addEventListener('click',resetCamera);
+  } catch (error) {
+    console.warn('3D model viewer unavailable; portfolio content remains active:', error);
+    const status = $('viewer-status');
+    const empty = $('viewer-empty');
+    if (status) status.textContent = '3D VIEWER UNAVAILABLE';
+    if (empty) {
+      empty.style.display = 'flex';
+      const message = empty.querySelector('p');
+      if (message) message.textContent = '3D preview could not load. The rest of the portfolio is available.';
+    }
+  }
 }
 
 function disposeModel(root) {
@@ -611,7 +632,10 @@ function renderModelList() {
 }
 
 function loadModel(item) {
-  if (!scene) return;
+  if (!scene || !GLTFLoader || !THREE) {
+    $('viewer-status').textContent = '3D VIEWER UNAVAILABLE';
+    return;
+  }
   const url = safeUrl(new URL(item.src,window.location.href).href);
   if (!url) { $('viewer-status').textContent = 'ERROR / INVALID MODEL URL'; return; }
   $('viewer-title').textContent = escapeText(item.title).toUpperCase();

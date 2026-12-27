@@ -669,3 +669,6 @@ html .project-card:has(.project-game-expand) .project-open{display:none}
 html .reel-frame{max-width:max(320px,calc((100vh - 180px) * 16 / 9));margin-inline:auto}
 @media(max-width:700px){html .project-card .project-meta h3{font-size:17px}}
 @media(max-width:700px){html .viewer-controls-hint{display:none}}
+
+/* Progressive enhancement: never hide portfolio content if JavaScript or a CDN fails. */
+.reveal-section{opacity:1;transform:none}
