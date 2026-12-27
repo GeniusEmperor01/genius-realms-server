@@ -880,9 +880,9 @@ html .reel-frame{max-width:max(320px,calc((100vh - 180px) * 16 / 9));margin-inli
 .contact-whatsapp>span:nth-child(2){flex:1}
 .contact-action-arrow{font-size:18px;line-height:1}
 .contact-whatsapp:hover{background:var(--gold2);transform:translateY(-2px);box-shadow:0 12px 30px rgba(197,161,90,.18)}
-.contact-email-row{display:flex;align-items:center;gap:12px;min-height:60px;margin-top:13px;padding:8px 10px 8px 14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.018)}
+.contact-email-row{display:grid;grid-template-columns:21px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:60px;margin-top:13px;padding:8px 10px 8px 14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.018)}
 .contact-email-icon{width:21px;height:21px;flex:0 0 21px;color:var(--gold2)}
-.contact-email-icon svg{display:block;width:100%;height:100%;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.contact-email-icon img{display:block;width:100%;height:100%;object-fit:contain}
 .contact-email-link{min-width:0;flex:1;color:#eee9de;font-size:14px;font-weight:600;overflow-wrap:anywhere}
 .contact-email-link:hover{color:var(--gold2)}
 .contact-copy-button{min-width:68px;min-height:38px;padding:0 12px;border:1px solid var(--line);background:transparent;color:var(--gold2);font-size:13px;font-weight:700;transition:background .18s ease,border-color .18s ease,color .18s ease}
@@ -915,7 +915,7 @@ html .reel-frame{max-width:max(320px,calc((100vh - 180px) * 16 / 9));margin-inli
   .contact-intro{font-size:14px;margin-top:16px}
   .contact-direct{margin-top:25px}
   .contact-whatsapp,.contact-social-button{min-height:52px;width:100%;padding:0 14px;font-size:14px}
-  .contact-email-row{min-height:60px;gap:9px;padding:7px 8px 7px 11px}
+  .contact-email-row{min-height:60px;grid-template-columns:21px minmax(0,1fr) 62px;gap:9px;padding:7px 8px 7px 11px}
   .contact-email-link{font-size:13px}
   .contact-copy-button{min-width:62px;min-height:42px}
   .contact-socials{gap:9px}
