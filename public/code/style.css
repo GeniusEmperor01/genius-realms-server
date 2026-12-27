@@ -811,3 +811,62 @@ html .reel-frame{max-width:max(320px,calc((100vh - 180px) * 16 / 9));margin-inli
 }
 .viewer-wipe-divider[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.viewer-wipe-divider{box-shadow:0 0 3px rgba(224,185,103,.45)}}
+
+
+/* Skills tags: locally hosted brand marks with consistent alignment. */
+.capability-list span{
+  display:inline-flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:9px;
+  min-height:38px;
+  white-space:nowrap;
+  transition:border-color .2s ease,background-color .2s ease;
+}
+.capability-list span:hover{
+  border-color:rgba(197,161,90,.68);
+  background:rgba(197,161,90,.055);
+}
+.capability-icon{
+  display:block;
+  flex:0 0 20px;
+  width:20px;
+  height:20px;
+  object-fit:contain;
+}
+.capability-icon-tile{
+  padding:2px;
+  border-radius:3px;
+  background:#e9edf0;
+}
+.capability-line-icon{
+  fill:none;
+  stroke:#d8c59f;
+  stroke-width:1.55;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+@media(max-width:700px){
+  .capability-list{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+  }
+  .capability-list span{
+    min-width:0;
+    width:100%;
+    min-height:40px;
+    padding:7px 8px;
+    gap:7px;
+    font-size:10px!important;
+    letter-spacing:-.015em;
+  }
+  .capability-icon{
+    flex-basis:20px;
+    width:20px;
+    height:20px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .capability-list span{transition:none}
+}
