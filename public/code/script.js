@@ -13,7 +13,9 @@ let currentFilter = 'all';
 let modelRoot = null;
 let scene, camera, renderer, controls, wireMaterial;
 let currentView = 'solid';
-let modelTransitionFrame = 0;\nlet modelLoadToken = 0;\nlet selectedModel = null;
+let modelTransitionFrame = 0;
+let modelLoadToken = 0;
+let selectedModel = null;
 let cameraHome = null;
 let showreelFrame = null;
 let showreelVideoId = 'N2yVij9h-Y8';
@@ -835,9 +837,9 @@ function setModelMode(mode) {
       const solidMaterials = Array.isArray(object.material) ? object.material : [object.material];
       solidMaterials.forEach((material,index) => {
         const base = object.userData.solidBase[index];
-        material.transparent = target > 0 || base.transparent;
-        material.opacity = base.opacity * (1-target);
-        material.depthWrite = target < 1 ? base.depthWrite : false;
+        material.transparent = amount > 0 || base.transparent;
+        material.opacity = base.opacity * (1-amount);
+        material.depthWrite = amount < 1 ? base.depthWrite : false;
       });
       const wireMaterials = Array.isArray(object.userData.wireOverlay.material) ? object.userData.wireOverlay.material : [object.userData.wireOverlay.material];
       wireMaterials.forEach(material => { material.opacity = amount; });
@@ -907,7 +909,8 @@ function renderModelList() {
 }
 
 function loadModel(item) {
-  const token = ++modelLoadToken;\n  selectedModel = item;
+  const token = ++modelLoadToken;
+  selectedModel = item;
   if (!scene || !GLTFLoader || !THREE) {
     $('viewer-status').textContent = '3D VIEWER UNAVAILABLE';
     $('viewer-empty').style.display = 'flex';
