@@ -1000,7 +1000,7 @@ function applyModelMode(mode, meshes) {
 
 function renderViewerFrame() {
   if (!renderer || !scene || !camera) return;
-  const size = renderer.getDrawingBufferSize(new THREE.Vector2());
+  const size = renderer.getSize(new THREE.Vector2());
   const width = Math.max(1,Math.floor(size.x));
   const height = Math.max(1,Math.floor(size.y));
   renderer.setViewport(0,0,width,height);
@@ -1047,7 +1047,7 @@ function finishModelWipe(mode, meshes = modelWipeState?.meshes || []) {
   modelWipeState = null;
   if (modelWipeDivider) modelWipeDivider.hidden = true;
   if (renderer) {
-    const size = renderer.getDrawingBufferSize(new THREE.Vector2());
+    const size = renderer.getSize(new THREE.Vector2());
     renderer.setScissorTest(false);
     renderer.setViewport(0,0,size.x,size.y);
     renderer.setScissor(0,0,size.x,size.y);
