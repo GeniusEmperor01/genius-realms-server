@@ -1008,3 +1008,74 @@ body{background:#070706}
  .hero-visual,.hero-headset-video{transition:none!important;transform:none!important}
  .hero-particles{opacity:.55}
 }
+
+
+/* Portfolio polish pass: consistent spacing, icon geometry and calmer surfaces. */
+:root{--bg:#070706;--ink:#ede8dc;--gold:#c9a24b;--gold2:#f0d591;--line:rgba(201,162,75,.28)}
+.ui-icon{display:inline-block;width:17px;height:17px;flex:0 0 17px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.button .ui-icon,.nav-contact .ui-icon,.contact-submit .ui-icon{width:16px;height:16px}
+.project-carousel-arrow .ui-icon,.reel-control-button .ui-icon{width:18px;height:18px}
+.contact-action-arrow{width:17px;height:17px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 17px}
+.contact-action-arrow .ui-icon{width:16px;height:16px}
+.nav-contact{display:inline-flex;align-items:center;gap:10px}
+.showreel-section{padding:clamp(58px,7vw,88px) 5vw clamp(64px,8vw,100px)}
+.showreel-heading{max-width:var(--max);margin:0 auto 24px;display:flex;flex-direction:row;align-items:end;justify-content:space-between;gap:28px}
+.showreel-heading h2,.section-heading h2,.about-top h2{font-size:clamp(36px,4.4vw,54px);line-height:1.02;letter-spacing:-.06em}
+.showreel-heading>p{max-width:330px;margin:0 0 5px}
+.section-shell{width:min(100% - 10vw,var(--max));margin-inline:auto}
+.work-section{padding:clamp(66px,7vw,92px) 0 clamp(74px,8vw,104px)}
+.work-section .section-heading,.models-section .section-heading{display:flex;flex-direction:row;align-items:end;justify-content:space-between;gap:28px;margin-bottom:26px}
+.work-section .section-aside,.models-section .section-aside{max-width:330px;margin:0 0 5px}
+.filter-row{margin-bottom:24px;gap:8px}
+.filter-button{min-height:36px;padding:0 13px}
+.project-carousel{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;gap:12px}
+.project-carousel-arrow{width:40px;height:40px;display:grid;place-items:center;font-size:0}
+.project-grid{width:100%;max-width:720px;aspect-ratio:1/1;height:auto;max-height:620px;margin-inline:auto}
+.project-image{background:#15140f}
+.models-section{padding:clamp(68px,7vw,92px) 0;background:#0c0c0a}
+.model-workspace{gap:20px}
+.model-viewport{background:radial-gradient(ellipse at 50% 42%,#30291d 0,#17150f 48%,#0c0c0a 100%)}
+.viewer-empty{background:radial-gradient(ellipse at 50% 50%,rgba(201,162,75,.06),transparent 58%)}
+.viewer-empty-mark{font-size:32px;opacity:.85}
+.viewer-controls-hint{color:#aaa18e}
+.viewer-toolbar,.viewer-foot,.sidebar-head{border-color:rgba(201,162,75,.2)}
+.about-section{padding:clamp(72px,8vw,108px) 0}
+.about-top h2{font-size:clamp(40px,5.2vw,64px)}
+.about-content{gap:clamp(28px,6vw,82px)}
+.capability-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.capability-list span{min-height:44px;width:auto;padding:8px 12px;gap:11px;font-size:12px!important;letter-spacing:0;border:1px solid rgba(240,238,232,.12);background:rgba(255,255,255,.018)}
+.capability-icon{width:21px;height:21px;flex-basis:21px}
+.contact-whatsapp{justify-content:flex-start;text-align:left;gap:12px;padding-inline:16px}
+.contact-whatsapp span:nth-child(2){flex:1}
+.contact-whatsapp img{display:block;width:22px;height:22px;flex:0 0 22px}
+.contact-whatsapp .contact-action-arrow,.contact-social-button .contact-action-arrow{margin-left:auto}
+.contact-social-button{justify-content:flex-start}
+.contact-email-row{min-width:0}
+.contact-email-link{min-width:0;overflow-wrap:anywhere}
+.contact-submit{gap:12px}
+.site-footer .ui-icon{width:14px;height:14px}
+.viewer-retry,.reset-view,.mobile-game-exit,.modal-close{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+@media(max-width:760px){
+ .section-shell{width:min(100% - 36px,var(--max))}
+ .showreel-section{padding:54px 18px 64px}
+ .showreel-heading,.work-section .section-heading,.models-section .section-heading{flex-direction:column;align-items:flex-start;gap:12px}
+ .showreel-heading h2,.section-heading h2{font-size:clamp(34px,9vw,44px)}
+ .showreel-heading>p,.work-section .section-aside,.models-section .section-aside{max-width:520px}
+ .work-section{padding:58px 0 70px}
+ .work-section .section-heading{margin-bottom:20px}
+ .project-carousel{grid-template-columns:30px minmax(0,1fr) 30px;gap:5px}
+ .project-carousel-arrow{width:30px;height:34px}
+ .project-grid{aspect-ratio:1/1;height:auto;max-height:none}
+ .models-section{padding:60px 0}
+ .about-section{padding:64px 0}
+ .capability-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .capability-list span{font-size:10px!important;padding:7px 8px;gap:7px}
+ .capability-icon{width:18px;height:18px;flex-basis:18px}
+ .contact-whatsapp{justify-content:flex-start}
+}
+@media(max-width:420px){
+ .capability-list{grid-template-columns:1fr 1fr}
+ .contact-whatsapp,.contact-social-button{font-size:12px}
+ .project-carousel{grid-template-columns:25px minmax(0,1fr) 25px}
+ .project-carousel-arrow{width:25px;height:30px}
+}
