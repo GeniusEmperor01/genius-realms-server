@@ -10,11 +10,14 @@
 <script>
 (() => {
   const retry = new URLSearchParams(location.search).get('viewerRetry');
-  const version = retry ? 'retry=' + encodeURIComponent(retry) : 'v=three-0.160.0-local-1';
+  const version = retry ? 'retry=' + encodeURIComponent(retry) : 'v=three-0.160.0-local-2';
   const root = './vendor/three/';
   const map = { imports: {
     'three': root + 'build/three.module.js?' + version,
-    'three/addons/': root + 'examples/jsm/?' + version
+    'three/addons/': root + 'examples/jsm/',
+    'three/addons/loaders/GLTFLoader.js': root + 'examples/jsm/loaders/GLTFLoader.js?' + version,
+    'three/addons/controls/OrbitControls.js': root + 'examples/jsm/controls/OrbitControls.js?' + version,
+    'three/addons/utils/BufferGeometryUtils.js': root + 'examples/jsm/utils/BufferGeometryUtils.js?' + version
   }};
   document.write('<script type="importmap">' + JSON.stringify(map).replace(/</g, '\\u003c') + '<\\/script>');
 })();

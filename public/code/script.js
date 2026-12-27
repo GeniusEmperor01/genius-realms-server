@@ -13,7 +13,7 @@ let currentFilter = 'all';
 let modelRoot = null;
 let scene, camera, renderer, controls, wireMaterial;
 let currentView = 'solid';
-let modelTransitionFrame = 0;\nlet modelLoadToken = 0;
+let modelTransitionFrame = 0;\nlet modelLoadToken = 0;\nlet selectedModel = null;
 let cameraHome = null;
 let showreelFrame = null;
 let showreelVideoId = 'N2yVij9h-Y8';
@@ -676,6 +676,10 @@ async function setupViewer() {
   if (retryButton && !retryButton.dataset.bound) {
     retryButton.dataset.bound = 'true';
     retryButton.addEventListener('click', () => {
+      if (scene && selectedModel) {
+        loadModel(selectedModel);
+        return;
+      }
       const url = new URL(window.location.href);
       url.searchParams.set('viewerRetry', String(Date.now()));
       window.location.replace(url.href);
@@ -903,7 +907,7 @@ function renderModelList() {
 }
 
 function loadModel(item) {
-  const token = ++modelLoadToken;
+  const token = ++modelLoadToken;\n  selectedModel = item;
   if (!scene || !GLTFLoader || !THREE) {
     $('viewer-status').textContent = '3D VIEWER UNAVAILABLE';
     $('viewer-empty').style.display = 'flex';
