@@ -195,7 +195,7 @@ body{font-family:var(--sans);background:var(--bg);color:var(--ink)}
 .announcement{letter-spacing:.06em}
 .hero-bottom,.reel-caption,.site-footer{letter-spacing:.04em}
 @media(prefers-reduced-motion:reduce){
-  .reveal-section,.project-card{opacity:1!important;transform:none!important;transition:none!important}
+  .reveal-section{opacity:1!important;transform:none!important;transition:none!important}
 }
 
 /* Wider presentation for the embedded Unity racing game. */
@@ -654,3 +654,18 @@ body{font-family:var(--sans);background:var(--bg);color:var(--ink)}
 @media(max-width:700px){
   .project-card:has(.project-game-preview){display:none!important}
 }
+
+/* ===== Layout and readability fixes ===== */
+/* Readable small text */
+html :is(.eyebrow,.hero-kicker,.hero-bottom,.announcement,.reel-caption,.viewer-controls-hint,.viewer-foot,.viewer-toolbar,.model-note,.model-item small,.contact-form-status,.contact-direct-label,.optional-label,.project-type,.site-footer){font-size:11px}
+html :is(.button,.text-link,.filter-button,.mode-button,.reset-view,.capability-list span,.contact-links a,.contact-form label,.model-item strong){font-size:13px}
+html .contact-form :is(input,select,textarea){font-size:16px}
+/* Project card text and button overlap */
+html .project-card{grid-template-rows:minmax(0,1fr) auto}
+html .project-card .project-meta{min-height:108px}
+html .project-card .project-meta p{font-size:13px}
+html .project-card:has(.project-game-expand) .project-open{display:none}
+/* Showreel fits on one screen */
+html .reel-frame{max-width:max(320px,calc((100vh - 180px) * 16 / 9));margin-inline:auto}
+@media(max-width:700px){html .project-card .project-meta h3{font-size:17px}}
+@media(max-width:700px){html .viewer-controls-hint{display:none}}
