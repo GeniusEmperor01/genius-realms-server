@@ -14,6 +14,9 @@ let modelRoot = null;
 let scene, camera, renderer, controls, wireMaterial;
 let currentView = 'solid';
 let modelTransitionFrame = 0;
+let modelWipeState = null;
+let modelWipeDivider = null;
+let modelStableMode = null;
 let modelLoadToken = 0;
 let selectedModel = null;
 let cameraHome = null;
@@ -822,6 +825,14 @@ async function setupViewer() {
     const canvas = $('model-canvas');
     const viewport = $('model-viewport');
     if (!canvas || !viewport) throw new Error('Viewer elements are missing.');
+    modelWipeDivider = viewport.querySelector('.viewer-wipe-divider');
+    if (!modelWipeDivider) {
+      modelWipeDivider = document.createElement('div');
+      modelWipeDivider.className = 'viewer-wipe-divider';
+      modelWipeDivider.setAttribute('aria-hidden','true');
+      modelWipeDivider.hidden = true;
+      viewport.append(modelWipeDivider);
+    }
     renderer = new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,1.5));
     canvas.addEventListener('webglcontextlost',event => {
@@ -864,7 +875,7 @@ async function setupViewer() {
       renderer.setSize(width,height,false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
-      renderer.render(scene,camera);
+      renderViewerFrame();
     };
     if ('ResizeObserver' in window) {
       viewerResizeObserver = new ResizeObserver(resize);
@@ -884,7 +895,7 @@ async function setupViewer() {
       }
       if (!viewerVisible || document.hidden) { viewerFrame = 0; return; }
       controls.update();
-      renderer.render(scene,camera);
+      renderViewerFrame();
       viewerFrame = requestAnimationFrame(renderViewer);
     };
     viewerStopRender = () => {
@@ -971,53 +982,130 @@ function disposeModel(root) {
   materials.forEach(material => material.dispose());
   textures.forEach(texture => texture.dispose());
 }
-function setModelMode(mode) {
+function applyModelMode(mode, meshes) {
+  meshes.forEach(object => {
+    const baseMaterials = Array.isArray(object.material) ? object.material : [object.material];
+    const wireMaterials = Array.isArray(object.userData.wireOverlay.material)
+      ? object.userData.wireOverlay.material
+      : [object.userData.wireOverlay.material];
+    baseMaterials.forEach((material,index) => {
+      material.visible = mode === 'solid' && object.userData.solidBase[index].visible;
+    });
+    wireMaterials.forEach(material => {
+      material.visible = mode === 'wireframe';
+      material.opacity = 1;
+    });
+  });
+}
+
+function renderViewerFrame() {
+  if (!renderer || !scene || !camera) return;
+  const size = renderer.getSize(new THREE.Vector2());
+  const width = Math.max(1,Math.floor(size.x));
+  const height = Math.max(1,Math.floor(size.y));
+  renderer.setViewport(0,0,width,height);
+
+  if (!modelWipeState || !modelRoot) {
+    renderer.setScissorTest(false);
+    renderer.setScissor(0,0,width,height);
+    renderer.render(scene,camera);
+    return;
+  }
+
+  const progress = Math.max(0,Math.min(1,modelWipeState.progress));
+  const split = Math.max(0,Math.min(width,Math.round(width*progress)));
+  const rect = $('model-viewport')?.getBoundingClientRect();
+  if (modelWipeDivider && rect) {
+    modelWipeDivider.hidden = false;
+    modelWipeDivider.style.left = (rect.width*progress) + 'px';
+  }
+
+  renderer.setScissorTest(true);
+  if (split > 0) {
+    applyModelMode(modelWipeState.toMode,modelWipeState.meshes);
+    renderer.setScissor(0,0,split,height);
+    renderer.render(scene,camera);
+  }
+  if (split < width) {
+    applyModelMode(modelWipeState.fromMode,modelWipeState.meshes);
+    renderer.setScissor(split,0,width-split,height);
+    renderer.clearDepth();
+    renderer.render(scene,camera);
+  }
+
+  // Restore full-canvas rendering after every split frame.
+  renderer.setScissorTest(false);
+  renderer.setScissor(0,0,width,height);
+  renderer.setViewport(0,0,width,height);
+}
+
+function finishModelWipe(mode, meshes = modelWipeState?.meshes || []) {
+  if (modelTransitionFrame) cancelAnimationFrame(modelTransitionFrame);
+  modelTransitionFrame = 0;
+  applyModelMode(mode,meshes);
+  modelStableMode = mode;
+  modelWipeState = null;
+  if (modelWipeDivider) modelWipeDivider.hidden = true;
+  if (renderer) {
+    const size = renderer.getSize(new THREE.Vector2());
+    renderer.setScissorTest(false);
+    renderer.setViewport(0,0,size.x,size.y);
+    renderer.setScissor(0,0,size.x,size.y);
+    renderer.render(scene,camera);
+  }
+}
+
+function setModelMode(mode, initialLoad = false) {
+  if (mode !== 'solid' && mode !== 'wireframe') return;
   currentView = mode;
   $('solid-button').classList.toggle('active',mode === 'solid');
   $('wire-button').classList.toggle('active',mode === 'wireframe');
   if (!modelRoot) return;
 
-  if (modelTransitionFrame) cancelAnimationFrame(modelTransitionFrame);
-  const start = performance.now();
-  const duration = 360;
-  const target = mode === 'wireframe' ? 1 : 0;
   const meshes = [];
   modelRoot.traverse(object => {
-    if (object.isMesh && object.userData.wireOverlay) meshes.push(object);
+    if (object.isMesh && object.userData.wireOverlay && !object.userData.isWireOverlay) meshes.push(object);
   });
+  if (!meshes.length) return;
+
+  // Settle an interrupted wipe before starting another so quick clicks cannot
+  // leave stale frames or a half-applied material state behind.
+  if (modelTransitionFrame || modelWipeState) {
+    const previousTarget = modelWipeState?.toMode || modelStableMode || mode;
+    finishModelWipe(previousTarget,meshes);
+  }
+  if (!initialLoad && modelStableMode === mode) {
+    applyModelMode(mode,meshes);
+    renderViewerFrame();
+    return;
+  }
+
+  const fromMode = initialLoad
+    ? (mode === 'solid' ? 'wireframe' : 'solid')
+    : (modelStableMode || (mode === 'solid' ? 'wireframe' : 'solid'));
+  applyModelMode(fromMode,meshes);
+  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion || fromMode === mode) {
+    finishModelWipe(mode,meshes);
+    return;
+  }
+
+  const duration = 900;
+  const start = performance.now();
+  modelWipeState = {fromMode,toMode:mode,progress:0,meshes};
+  if (modelWipeDivider) modelWipeDivider.hidden = false;
+
   const animate = now => {
-    const linear = Math.min(1,(now-start)/duration);
-    const eased = linear*linear*(3-2*linear);
-    const blend = (object, amount) => {
-      const solidMaterials = Array.isArray(object.material) ? object.material : [object.material];
-      solidMaterials.forEach((material,index) => {
-        const base = object.userData.solidBase[index];
-        material.transparent = amount > 0 || base.transparent;
-        material.opacity = base.opacity * (1-amount);
-        material.depthWrite = amount < 1 ? base.depthWrite : false;
-      });
-      const wireMaterials = Array.isArray(object.userData.wireOverlay.material) ? object.userData.wireOverlay.material : [object.userData.wireOverlay.material];
-      wireMaterials.forEach(material => { material.opacity = amount; });
-    };
-    meshes.forEach(object => blend(object,target*eased + object.userData.modeStart*(1-eased)));
+    if (!modelWipeState) return;
+    const linear = Math.max(0,Math.min(1,(now-start)/duration));
+    const eased = linear < 0.5
+      ? 4*linear*linear*linear
+      : 1-Math.pow(-2*linear+2,3)/2;
+    modelWipeState.progress = eased;
+    renderViewerFrame();
     if (linear < 1) modelTransitionFrame = requestAnimationFrame(animate);
-    else {
-      meshes.forEach(object => {
-        const solidMaterials = Array.isArray(object.material) ? object.material : [object.material];
-        solidMaterials.forEach((material,index) => {
-          const base = object.userData.solidBase[index];
-          material.opacity = base.opacity*(1-target);
-          material.transparent = target > 0 || base.transparent;
-          material.depthWrite = target < 1 ? base.depthWrite : false;
-        });
-        const wireMaterials = Array.isArray(object.userData.wireOverlay.material) ? object.userData.wireOverlay.material : [object.userData.wireOverlay.material];
-        wireMaterials.forEach(material => { material.opacity = target; });
-        object.userData.modeStart = target;
-      });
-      modelTransitionFrame = 0;
-    }
+    else finishModelWipe(mode,meshes);
   };
-  meshes.forEach(object => { object.userData.modeStart = object.userData.modeStart ?? 0; });
   modelTransitionFrame = requestAnimationFrame(animate);
 }
 
@@ -1084,6 +1172,14 @@ function loadModel(item) {
   $('viewer-progress-fill').classList.remove('is-indeterminate');
   $('viewer-error-actions').hidden = true;
 
+  // Cancel any active wipe before replacing the model.
+  if (modelTransitionFrame) cancelAnimationFrame(modelTransitionFrame);
+  modelTransitionFrame = 0;
+  modelWipeState = null;
+  modelStableMode = null;
+  if (modelWipeDivider) modelWipeDivider.hidden = true;
+  if (renderer) renderer.setScissorTest(false);
+
   // Remove the previous model immediately; a late response from it is discarded below.
   disposeModel(modelRoot);
   modelRoot = null;
@@ -1114,7 +1210,7 @@ function loadModel(item) {
       object.receiveShadow = true;
       const original = Array.isArray(object.material) ? object.material : [object.material];
       object.userData.solidBase = original.map(material => ({
-        opacity:material.opacity,transparent:material.transparent,depthWrite:material.depthWrite
+        opacity:material.opacity,transparent:material.transparent,depthWrite:material.depthWrite,visible:material.visible
       }));
       const wire = original.map(() => new THREE.MeshBasicMaterial({
         color:0xd4b16b,wireframe:true,transparent:true,opacity:0,depthWrite:false,
@@ -1137,7 +1233,7 @@ function loadModel(item) {
     controls.maxDistance = Math.max(20,radius*scale*12);
     controls.update();
     cameraHome = {position:camera.position.clone(),target:controls.target.clone()};
-    setModelMode(currentView);
+    setModelMode(currentView,true);
     $('viewer-progress').hidden = true;
     $('viewer-status').textContent = 'LOADED / ' + escapeText(item.title).toUpperCase();
     $('viewer-empty').style.display = 'none';
