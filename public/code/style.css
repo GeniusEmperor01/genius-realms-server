@@ -759,3 +759,19 @@ html .reel-frame{max-width:max(320px,calc((100vh - 180px) * 16 / 9));margin-inli
 @media(max-width:700px){
   .project-image.project-game-preview .project-game-expand{display:none!important}
 }
+
+
+/* SQUARE PROJECT CAROUSEL */
+.project-grid{
+  width:min(100%,760px);
+  height:auto;
+  aspect-ratio:1 / 1;
+  max-height:none;
+  margin-inline:auto;
+}
+@media(max-width:800px){
+  .project-grid{width:min(100%,680px);height:auto;aspect-ratio:1 / 1;margin-inline:auto}
+}
+@media(max-width:560px){
+  .project-grid{width:100%;height:auto;aspect-ratio:1 / 1;margin-inline:auto}
+}
