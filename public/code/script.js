@@ -998,6 +998,7 @@ function loadModel(item) {
     $('viewer-empty').style.display = 'flex';
     $('viewer-empty').querySelector('p').textContent = 'This model could not be loaded. Check your connection and try again.';
     $('viewer-error-actions').hidden = false;
+    if ($('viewer-retry')) $('viewer-retry').textContent = '↻ RETRY MODEL';
   });
 }
 function setupModal() {
