@@ -800,3 +800,14 @@ html .reel-frame{max-width:max(320px,calc((100vh - 180px) * 16 / 9));margin-inli
 .mobile-game-stage,.mobile-game-frame-host,.mobile-game-frame{min-height:0;}
 .mobile-game-frame{position:absolute;inset:0;width:100%;height:100%;}
 @media(max-width:700px){.mobile-game-overlay{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}}
+
+
+/* 3D viewer left-to-right mode wipe */
+.viewer-wipe-divider{
+  position:absolute;z-index:8;top:0;bottom:0;width:1px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(224,193,126,.2),#e4c27c 16%,#f4d99d 50%,#d4a957 84%,rgba(224,193,126,.2));
+  box-shadow:0 0 5px rgba(224,185,103,.75),0 0 13px rgba(224,185,103,.38);
+  transform:translateX(-.5px);
+}
+.viewer-wipe-divider[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.viewer-wipe-divider{box-shadow:0 0 3px rgba(224,185,103,.45)}}
