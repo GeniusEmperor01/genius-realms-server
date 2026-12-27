@@ -793,3 +793,10 @@ html .reel-frame{max-width:max(320px,calc((100vh - 180px) * 16 / 9));margin-inli
 
 .viewer-progress span.is-indeterminate{width:32%;animation:viewer-loading-sweep 1.1s ease-in-out infinite}
 @keyframes viewer-loading-sweep{0%{transform:translateX(-110%)}100%{transform:translateX(340%)}}
+
+
+/* Mobile Unity diagnostic pass: keep the game in the fixed overlay without browser fullscreen APIs. */
+.mobile-game-overlay{height:100%;height:100dvh;min-height:0;}
+.mobile-game-stage,.mobile-game-frame-host,.mobile-game-frame{min-height:0;}
+.mobile-game-frame{position:absolute;inset:0;width:100%;height:100%;}
+@media(max-width:700px){.mobile-game-overlay{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}}
