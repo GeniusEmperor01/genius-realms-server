@@ -775,3 +775,10 @@ html .reel-frame{max-width:max(320px,calc((100vh - 180px) * 16 / 9));margin-inli
 @media(max-width:560px){
   .project-grid{width:100%;height:auto;aspect-ratio:1 / 1;margin-inline:auto}
 }
+
+
+/* Reliable touch interaction for the project carousel */
+#project-grid{touch-action:pan-y;overscroll-behavior-x:contain;-webkit-user-select:none;user-select:none}
+#project-grid .project-card{ -webkit-user-select:none;user-select:none}
+#project-grid img,#project-grid video{-webkit-user-drag:none}
+#model-canvas{touch-action:none}

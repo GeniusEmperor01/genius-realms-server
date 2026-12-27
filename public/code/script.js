@@ -673,10 +673,13 @@ function setupFilters() {
 
 async function setupViewer() {
   try {
+    // Resolve all Three.js modules through the import map in index.html.
+    // The addon modules import the bare specifier "three", so importing them
+    // by their mapped names avoids CDN module-resolution failures.
     const [threeModule, gltfModule, orbitModule] = await Promise.all([
-      import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'),
-      import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'),
-      import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js')
+      import('three'),
+      import('three/addons/loaders/GLTFLoader.js'),
+      import('three/addons/controls/OrbitControls.js')
     ]);
     THREE = threeModule;
     GLTFLoader = gltfModule.GLTFLoader;
@@ -719,8 +722,10 @@ async function setupViewer() {
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
   };
-  new ResizeObserver(resize).observe(viewport);
+  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(viewport);
+  else window.addEventListener('resize',resize,{passive:true});
   resize();
+  renderer.render(scene,camera);
   let viewerFrame = 0;
   let viewerVisible = false;
   const renderViewer = () => {
@@ -749,7 +754,7 @@ async function setupViewer() {
     if (empty) {
       empty.style.display = 'flex';
       const message = empty.querySelector('p');
-      if (message) message.textContent = '3D preview could not load. The rest of the portfolio is available.';
+      if (message) message.textContent = '3D preview could not load: ' + (error?.message || 'module initialization failed');
     }
   }
 }
@@ -913,8 +918,10 @@ function loadModel(item) {
     if (progress.total) $('viewer-status').textContent = 'LOADING / ' + Math.round(progress.loaded/progress.total*100) + '%';
   },error => {
     console.error('Model load failed:',error);
-    $('viewer-status').textContent = 'ERROR / COULD NOT LOAD MODEL';
+    $('viewer-status').textContent = 'ERROR / MODEL LOAD FAILED';
     $('viewer-empty').style.display = 'flex';
+    const message = $('viewer-empty').querySelector('p');
+    if (message) message.textContent = 'Could not load ' + item.title + ': ' + (error?.message || 'check model file');
   });
 }
 
@@ -1179,24 +1186,45 @@ function updateProjectCarousel() {
   previous.onclick = () => move(-1);
   next.onclick = () => move(1);
 
-  let touchStartX = 0;
-  let touchStartY = 0;
+  // Pointer-based swipe handling works across iOS Safari and Android Chrome.
+  // Vertical page scrolling remains native; only deliberate horizontal drags move slides.
+  let pointerStartX = 0;
+  let pointerStartY = 0;
+  let pointerId = null;
+  let horizontalSwipe = false;
   let suppressCarouselClick = false;
-  track.ontouchstart = event => {
-    if (!event.touches || event.touches.length !== 1) return;
-    touchStartX = event.touches[0].clientX;
-    touchStartY = event.touches[0].clientY;
-  };
-  track.ontouchend = event => {
-    if (!event.changedTouches || !event.changedTouches.length) return;
-    const deltaX = event.changedTouches[0].clientX - touchStartX;
-    const deltaY = event.changedTouches[0].clientY - touchStartY;
-    if (Math.abs(deltaX) > 42 && Math.abs(deltaX) > Math.abs(deltaY) * 1.15) {
+  track.style.touchAction = 'pan-y';
+  track.addEventListener('pointerdown',event => {
+    if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return;
+    if (event.isPrimary === false) return;
+    pointerId = event.pointerId;
+    pointerStartX = event.clientX;
+    pointerStartY = event.clientY;
+    horizontalSwipe = false;
+  },{passive:true});
+  track.addEventListener('pointermove',event => {
+    if (pointerId !== event.pointerId) return;
+    const dx = event.clientX - pointerStartX;
+    const dy = event.clientY - pointerStartY;
+    if (!horizontalSwipe && Math.abs(dx) > 9 && Math.abs(dx) > Math.abs(dy) * 1.2) horizontalSwipe = true;
+    if (horizontalSwipe && event.cancelable) event.preventDefault();
+  },{passive:false});
+  const finishSwipe = event => {
+    if (pointerId !== event.pointerId) return;
+    const dx = event.clientX - pointerStartX;
+    const dy = event.clientY - pointerStartY;
+    if (horizontalSwipe && Math.abs(dx) > 38 && Math.abs(dx) > Math.abs(dy) * 1.15) {
       suppressCarouselClick = true;
-      move(deltaX < 0 ? 1 : -1);
-      window.setTimeout(() => { suppressCarouselClick = false; }, 450);
+      move(dx < 0 ? 1 : -1);
+      window.setTimeout(() => { suppressCarouselClick = false; },450);
     }
+    pointerId = null;
+    horizontalSwipe = false;
   };
+  track.addEventListener('pointerup',finishSwipe,{passive:true});
+  track.addEventListener('pointercancel',event => {
+    if (pointerId === event.pointerId) { pointerId = null; horizontalSwipe = false; }
+  },{passive:true});
 
   cards.forEach((card,index) => {
     const video = card.querySelector('video');
