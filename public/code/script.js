@@ -1272,10 +1272,11 @@ function setupContactCopy() {
   const button = $('contact-copy-email');
   const emailLink = $('contact-email');
   if (!button || !emailLink) return;
-  const email = 'geniusomojasola@gmail.com';
   let resetTimer = 0;
   button.addEventListener('click', async () => {
     try {
+      const email = (emailLink.getAttribute('href') || '').replace(/^mailto:/i, '');
+      if (!email) throw new Error('No email address is configured.');
       if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(email);
       } else {
