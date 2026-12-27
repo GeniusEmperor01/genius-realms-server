@@ -863,3 +863,67 @@ html .reel-frame{max-width:max(320px,calc((100vh - 180px) * 16 / 9));margin-inli
 @media(prefers-reduced-motion:reduce){
   .capability-list span{transition:none}
 }
+
+
+/* Contact section refresh */
+.contact-section{padding:clamp(76px,9vw,116px) 0;background:#10100e}
+.contact-inner{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(38px,7vw,96px);align-items:start}
+.contact-copy{min-width:0}
+.contact-heading h2{font-size:clamp(54px,6.6vw,88px);line-height:.98}
+.contact-intro{max-width:390px;margin:22px 0 0;color:#c0bcb2;font-size:15px;line-height:1.8}
+.contact-direct{margin-top:38px;max-width:470px}
+.contact-direct-label{display:block;margin-bottom:14px;color:var(--gold2);font-size:13px;letter-spacing:.16em;font-weight:800}
+.contact-whatsapp,.contact-social-button{display:flex;align-items:center;justify-content:center;gap:12px;min-height:52px;padding:0 18px;border:1px solid transparent;font-size:14px;font-weight:800;transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease}
+.contact-whatsapp{width:100%;justify-content:flex-start;background:var(--gold);color:#090909;box-shadow:0 9px 26px rgba(197,161,90,.12)}
+.contact-whatsapp img{width:22px;height:22px;object-fit:contain;flex:0 0 22px;filter:brightness(0)}
+.contact-whatsapp>span:nth-child(2){flex:1}
+.contact-action-arrow{font-size:18px;line-height:1}
+.contact-whatsapp:hover{background:var(--gold2);transform:translateY(-2px);box-shadow:0 12px 30px rgba(197,161,90,.18)}
+.contact-email-row{display:flex;align-items:center;gap:12px;min-height:60px;margin-top:13px;padding:8px 10px 8px 14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.018)}
+.contact-email-icon{width:21px;height:21px;flex:0 0 21px;color:var(--gold2)}
+.contact-email-icon svg{display:block;width:100%;height:100%;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.contact-email-link{min-width:0;flex:1;color:#eee9de;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.contact-email-link:hover{color:var(--gold2)}
+.contact-copy-button{min-width:68px;min-height:38px;padding:0 12px;border:1px solid var(--line);background:transparent;color:var(--gold2);font-size:13px;font-weight:700;transition:background .18s ease,border-color .18s ease,color .18s ease}
+.contact-copy-button:hover,.contact-copy-button.is-copied{border-color:var(--gold);background:rgba(197,161,90,.12);color:var(--gold2)}
+.contact-socials{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:13px}
+.contact-social-button{justify-content:flex-start;min-height:52px;border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.018);color:#e8e3d9}
+.contact-social-button img{width:21px;height:21px;object-fit:contain;flex:0 0 21px}
+.contact-social-button span:nth-child(2){flex:1}
+.contact-social-button:hover{border-color:var(--gold);background:rgba(197,161,90,.08);color:var(--gold2);transform:translateY(-2px)}
+.contact-form{padding:clamp(22px,3vw,34px);border-color:rgba(197,161,90,.34);background:#0b0b0a}
+.contact-form-top{font-size:13px;letter-spacing:.15em}
+.contact-form label{font-size:14px;color:#e0dbd1;margin-bottom:18px}
+.contact-form input:not([type=range]),.contact-form select,.contact-form textarea{font-size:14px;min-height:48px;padding:12px 13px}
+.contact-form textarea{min-height:132px}
+.contact-form input:focus-visible,.contact-form select:focus-visible,.contact-form textarea:focus-visible{outline:2px solid var(--gold2);outline-offset:2px;border-color:var(--gold2)}
+.optional-label{font-size:12px;color:#aaa397}
+.contact-submit-row{align-items:center}
+.contact-submit-row p,.contact-form-status{font-size:13px;color:#bcb6aa;line-height:1.6}
+.contact-submit{min-height:48px;font-size:14px}
+.contact-submit:focus-visible,.contact-copy-button:focus-visible,.contact-whatsapp:focus-visible,.contact-social-button:focus-visible,.contact-email-link:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+@media(max-width:800px){
+  .contact-inner{grid-template-columns:minmax(0,1fr);gap:34px}
+  .contact-copy{width:100%}
+  .contact-direct{max-width:none;margin-top:28px}
+  .contact-form{width:100%}
+}
+@media(max-width:560px){
+  .contact-section{padding:68px 0}
+  .contact-heading h2{font-size:clamp(50px,13vw,66px)}
+  .contact-intro{font-size:14px;margin-top:16px}
+  .contact-direct{margin-top:25px}
+  .contact-whatsapp,.contact-social-button{min-height:52px;width:100%;padding:0 14px;font-size:14px}
+  .contact-email-row{min-height:60px;gap:9px;padding:7px 8px 7px 11px}
+  .contact-email-link{font-size:13px}
+  .contact-copy-button{min-width:62px;min-height:42px}
+  .contact-socials{gap:9px}
+  .contact-form{padding:18px}
+  .contact-form label{font-size:14px}
+  .contact-submit-row{align-items:stretch;gap:12px}
+  .contact-submit{width:100%;min-height:50px}
+  .contact-submit-row p{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){
+  .contact-whatsapp,.contact-social-button,.contact-copy-button{transition:none}
+}
