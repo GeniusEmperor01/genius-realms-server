@@ -159,20 +159,15 @@ import * as THREE from 'three';
     scroll = Math.min(1, Math.max(0, -heroRect.top / Math.max(1, heroRect.height)));
   }
 
-  let scrollQueued = false;
-  window.addEventListener('scroll', () => {
-    updateScroll();
-    if (!scrollQueued) {
-      scrollQueued = true;
-      requestAnimationFrame(() => { scrollQueued = false; if (active && !reduceMotion) draw(); });
-    }
-  }, {passive:true});
+  window.addEventListener('scroll', updateScroll, {passive:true});
   window.addEventListener('resize', resize, {passive:true});
   window.addEventListener('pointermove', event => {
     if (mobile || reduceMotion) return;
     pointerX = (event.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
     pointerY = (event.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
   }, {passive:true});
+  window.addEventListener('genius:game-start', () => { gameOpen = true; if (mobile) disposeScene(); else pause(); });
+  window.addEventListener('genius:game-end', () => { gameOpen = false; setGameState(); });
   document.addEventListener('visibilitychange', () => document.hidden ? pause() : setGameState());
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
