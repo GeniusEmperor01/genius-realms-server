@@ -1502,13 +1502,21 @@ function setupHeroEffects() {
     pointerY = event.clientY - (rect.top + rect.height/2);
     hero.style.setProperty('--hero-pointer-x', pointerX.toFixed(1)+'px');
     hero.style.setProperty('--hero-pointer-y', pointerY.toFixed(1)+'px');
-    hero.style.setProperty('--pointer-x',event.clientX+'px');
-    hero.style.setProperty('--pointer-y',event.clientY+'px');
+    hero.style.setProperty('--headset-x',(pointerX * -0.012).toFixed(2)+'px');
+    hero.style.setProperty('--headset-y',(pointerY * -0.012).toFixed(2)+'px');
+    hero.style.setProperty('--glow-x',(pointerX * 0.055).toFixed(2)+'px');
+    hero.style.setProperty('--glow-y',(pointerY * 0.055).toFixed(2)+'px');
+    document.documentElement.style.setProperty('--pointer-x',event.clientX+'px');
+    document.documentElement.style.setProperty('--pointer-y',event.clientY+'px');
   }
   function resetPointer() {
     pointerX = pointerY = 0;
     hero.style.setProperty('--hero-pointer-x','0px');
     hero.style.setProperty('--hero-pointer-y','0px');
+    hero.style.setProperty('--headset-x','0px');
+    hero.style.setProperty('--headset-y','0px');
+    hero.style.setProperty('--glow-x','0px');
+    hero.style.setProperty('--glow-y','0px');
   }
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
