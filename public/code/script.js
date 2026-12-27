@@ -254,12 +254,14 @@ function launchMobileGame(project) {
   // the fixed overlay remains the fullscreen fallback.
   try {
     if (overlay.requestFullscreen) {
-      overlay.requestFullscreen().then(() => { mobileGameFullscreenEntered = true; }).catch(() => {});
+      overlay.requestFullscreen().then(() => {
+        mobileGameFullscreenEntered = true;
+        return screen.orientation?.lock?.('landscape');
+      }).catch(() => {});
+    } else {
+      const orientationLock = screen.orientation?.lock?.('landscape');
+      orientationLock?.catch(() => {});
     }
-  } catch {}
-  try {
-    const orientationLock = screen.orientation?.lock?.('landscape');
-    orientationLock?.catch(() => {});
   } catch {}
   try {
     history.pushState({...history.state,mobileGameOverlay:true},'',location.href);
