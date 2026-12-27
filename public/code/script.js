@@ -933,7 +933,8 @@ function loadModel(item) {
   $('viewer-status').textContent = 'LOADING / ' + escapeText(item.title).toUpperCase();
   $('viewer-empty').style.display = 'none';
   $('viewer-progress').hidden = false;
-  $('viewer-progress-fill').style.width = '0%';\n  $('viewer-progress-fill').classList.remove('is-indeterminate');
+  $('viewer-progress-fill').style.width = '0%';
+  $('viewer-progress-fill').classList.remove('is-indeterminate');
   $('viewer-error-actions').hidden = true;
 
   // Remove the previous model immediately; a late response from it is discarded below.
@@ -991,7 +992,8 @@ function loadModel(item) {
     if (token !== modelLoadToken) return;
     if (progress.total > 0) {
       const percent = Math.min(100,Math.round(progress.loaded/progress.total*100));
-      $('viewer-progress-fill').classList.remove('is-indeterminate');\n      $('viewer-progress-fill').style.width = percent + '%';
+      $('viewer-progress-fill').classList.remove('is-indeterminate');
+      $('viewer-progress-fill').style.width = percent + '%';
       $('viewer-status').textContent = 'LOADING / ' + percent + '%';
     } else {
       $('viewer-progress-fill').classList.add('is-indeterminate');
