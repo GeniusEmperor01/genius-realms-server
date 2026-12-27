@@ -672,3 +672,86 @@ html .reel-frame{max-width:max(320px,calc((100vh - 180px) * 16 / 9));margin-inli
 
 /* Progressive enhancement: never hide portfolio content if JavaScript or a CDN fails. */
 .reveal-section{opacity:1;transform:none}
+
+
+/* ===== Mobile Hovercraft Racing launch + fullscreen session ===== */
+@media(max-width:700px){
+  .project-card:has(.project-game-preview){display:block!important}
+  .project-card:has(.project-game-preview) .project-image.project-game-preview{
+    position:absolute!important;inset:0!important;display:block!important;
+    background:
+      radial-gradient(ellipse at 52% 48%,rgba(213,177,103,.24),transparent 34%),
+      linear-gradient(145deg,rgba(35,31,21,.95),rgba(5,7,7,.98) 58%,#050505)!important;
+  }
+  .project-card:has(.project-game-preview) .project-image.project-game-preview>.project-placeholder{
+    display:flex;position:absolute;inset:0;z-index:1;align-items:center;justify-content:center;
+    background:
+      linear-gradient(155deg,transparent 35%,rgba(211,174,103,.12) 35.3%,transparent 36%),
+      radial-gradient(ellipse at 50% 56%,rgba(218,181,111,.18),transparent 48%);
+    color:#e5c98d;font:600 clamp(19px,6vw,31px) 'IBM Plex Mono',monospace;
+    letter-spacing:.15em;text-shadow:0 4px 28px rgba(0,0,0,.9);
+  }
+  .project-card:has(.project-game-preview) .project-image.project-game-preview:after{
+    content:"MOBILE WEBGL / LANDSCAPE";position:absolute;z-index:2;left:18px;top:58px;
+    color:rgba(235,216,177,.72);font:9px 'IBM Plex Mono',monospace;letter-spacing:.13em;
+  }
+  .project-image.project-game-preview .project-mobile-launch{
+    display:flex!important;position:absolute;z-index:6;left:18px;right:18px;top:auto;bottom:22px;
+    width:calc(100% - 36px);min-height:50px;align-items:center;justify-content:center;
+    border:1px solid rgba(224,193,126,.8);border-radius:2px;
+    background:linear-gradient(110deg,#d7b36f,#a98545);color:#090909;
+    font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.12em;
+    box-shadow:0 12px 36px rgba(0,0,0,.42);cursor:pointer;
+  }
+  .project-image.project-game-preview .project-mobile-launch:active{filter:brightness(1.12);transform:translateY(1px)}
+  .project-card:has(.project-game-preview) .project-meta{display:none!important}
+}
+
+/* The player is a fixed app-like surface on iOS and Android; fullscreen is progressive enhancement. */
+.mobile-game-overlay[hidden]{display:none!important}
+.mobile-game-overlay{
+  position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;
+  width:100%;height:100vh;height:100dvh;overflow:hidden;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background:#050605;color:#f4f0e6;overscroll-behavior:none;touch-action:none;
+}
+.mobile-game-overlay:fullscreen{width:100vw;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.mobile-game-topbar{
+  position:relative;z-index:8;flex:0 0 42px;min-height:42px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:0 12px;background:#10110f;border-bottom:1px solid rgba(224,193,126,.2);
+}
+.mobile-game-session{display:flex;align-items:center;gap:9px;min-width:0;font:700 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#e6d1a7}
+.mobile-game-session i{width:7px;height:7px;flex:none;border-radius:50%;background:#c5a15a;box-shadow:0 0 0 3px rgba(197,161,90,.15)}
+.mobile-game-session small{font:8px 'IBM Plex Mono',monospace;color:#969083;letter-spacing:.06em}
+.mobile-game-exit{
+  flex:none;min-height:31px;padding:0 12px;border:1px solid rgba(224,193,126,.55);border-radius:2px;
+  background:#1b1914;color:#f0d69e;font:700 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;
+}
+.mobile-game-stage{position:relative;flex:1;min-height:0;overflow:hidden;background:#000;touch-action:none;overscroll-behavior:none}
+.mobile-game-frame-host{position:absolute;inset:0;overflow:hidden;touch-action:none}
+.mobile-game-frame{display:block;width:100%;height:100%;border:0;background:#000;touch-action:none;overscroll-behavior:none}
+.mobile-game-rotate{
+  display:none;position:absolute;z-index:5;inset:0;align-items:center;justify-content:center;flex-direction:column;
+  gap:10px;padding:28px;text-align:center;background:rgba(5,6,5,.92);pointer-events:none;
+}
+.mobile-game-overlay.is-portrait .mobile-game-rotate{display:flex}
+.mobile-game-rotate-icon{font-size:44px;color:#d8b875;line-height:1}
+.mobile-game-rotate strong{font:700 12px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:#f1dfb9}
+.mobile-game-rotate p{max-width:270px;margin:0;color:#aaa397;font-size:12px}
+.mobile-game-loading{
+  position:absolute;z-index:6;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);
+  width:min(360px,calc(100% - 38px));padding:12px 14px;border:1px solid rgba(224,193,126,.32);
+  background:rgba(9,10,9,.94);box-shadow:0 10px 40px rgba(0,0,0,.45);text-align:center;
+}
+.mobile-game-loading[hidden]{display:none!important}
+.mobile-game-progress-track{height:4px;overflow:hidden;background:#383328}
+.mobile-game-progress-track span{display:block;width:0;height:100%;background:linear-gradient(90deg,#9f7d43,#f0d69e);transition:width .18s ease}
+.mobile-game-loading p{margin:8px 0 0;color:#d7c59f;font:8px 'IBM Plex Mono',monospace;letter-spacing:.07em}
+.mobile-game-loading button{margin-top:10px;padding:8px 13px;border:1px solid rgba(224,193,126,.65);background:#c5a15a;color:#080808;font:700 9px 'IBM Plex Mono',monospace;letter-spacing:.08em}
+.mobile-game-loading button[hidden]{display:none!important}
+@media(orientation:landscape) and (max-width:700px){
+  .mobile-game-topbar{flex-basis:36px;min-height:36px}
+  .mobile-game-exit{min-height:28px}
+}
+@media(prefers-reduced-motion:reduce){.mobile-game-progress-track span{transition:none}}

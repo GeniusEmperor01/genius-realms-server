@@ -6,9 +6,9 @@
 <title>Omojasola Solomon — Genius Realms</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./code/style.css?v=portfolio-content-fix-3">
+<link rel="stylesheet" href="./code/style.css?v=mobile-game-launch-4">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="./code/script.js?v=portfolio-content-fix-3"></script>
+<script type="module" src="./code/script.js?v=mobile-game-launch-4"></script>
 </head>
 <body>
 <div class="announcement"><span>INDEPENDENT CREATIVE STUDIO</span><span>LAGOS, NIGERIA <i class="availability-dot"></i></span></div>
@@ -23,6 +23,25 @@
 <section class="contact-section reveal-section" id="contact"><div class="section-shell contact-inner"><div class="contact-heading"><p class="eyebrow">06 / START A PROJECT</p><h2>Have something<br>in <em>mind?</em></h2><p class="contact-intro">Tell me what you're working on. Let's make something worth remembering.</p><div class="contact-direct"><span class="contact-direct-label">DIRECT CONTACT</span><a id="contact-email" href="mailto:geniusomojasola@gmail.com">geniusomojasola@gmail.com ↗</a><div class="contact-links"><a id="contact-youtube" href="https://www.youtube.com/@geniusrealms" target="_blank" rel="noreferrer">YouTube ↗</a><a id="contact-whatsapp" href="https://wa.me/2348119809701" target="_blank" rel="noreferrer">WhatsApp ↗</a><a href="https://github.com/GeniusEmperor01" target="_blank" rel="noreferrer">GitHub ↗</a></div></div></div><form class="contact-form" id="contact-form"><input type="text" name="_honey" tabindex="-1" autocomplete="off" class="contact-honeypot" aria-hidden="true"><div class="contact-form-top"><span>PROJECT INQUIRY</span><span>GR / 005</span></div><div class="contact-fields-two"><label>Your name<input name="name" type="text" autocomplete="name" placeholder="Your name" required maxlength="100"></label><label>Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="160"></label></div><label>What do you need help with?<select name="service" required><option value="" disabled selected>Select a service</option><option>3D Modelling / Rendering</option><option>Animation / Rigging</option><option>Video Editing / VFX</option><option>Game Development</option><option>Web Development</option><option>Something else</option></select></label><label>Project budget <span class="optional-label">OPTIONAL</span><select name="budget"><option value="Not specified">Prefer not to say</option><option>Under $100</option><option>$100 – $300</option><option>$300 – $700</option><option>$700 – $1,500</option><option>$1,500+</option><option>Let's discuss</option></select></label><label>Tell me about the project<textarea name="message" rows="5" placeholder="A few details about the project..." required minlength="10" maxlength="5000"></textarea></label><div class="contact-submit-row"><p id="contact-form-note">Your inquiry is sent securely.</p><button class="button button-gold contact-submit" type="submit">Send inquiry <span>↗</span></button></div><p class="contact-form-status" id="contact-form-status" role="status" aria-live="polite"></p></form></div></section>
 </main>
 <footer class="site-footer"><a class="brand" href="#top"><span class="brand-mark">GR</span><span class="brand-name">GENIUS REALMS</span></a><span>© <span id="year"></span> OMOJASOLA SOLOMON</span><a href="./admin.html">CONTENT DESK ↗</a><a href="#top">BACK TO TOP ↑</a></footer>
+<div class="mobile-game-overlay" id="mobile-game-overlay" hidden aria-hidden="true">
+  <div class="mobile-game-topbar">
+    <div class="mobile-game-session"><i></i><span>HOVERCRAFT RACING</span><small id="mobile-game-status">READY</small></div>
+    <button class="mobile-game-exit" id="mobile-game-exit" type="button" aria-label="Exit game">EXIT ×</button>
+  </div>
+  <div class="mobile-game-stage" id="mobile-game-stage">
+    <div class="mobile-game-frame-host" id="mobile-game-frame-host"></div>
+    <div class="mobile-game-rotate" id="mobile-game-rotate">
+      <span class="mobile-game-rotate-icon">↻</span>
+      <strong>ROTATE YOUR PHONE</strong>
+      <p>Hovercraft Racing is designed for landscape play.</p>
+    </div>
+    <div class="mobile-game-loading" id="mobile-game-loading">
+      <div class="mobile-game-progress-track"><span id="mobile-game-progress"></span></div>
+      <p id="mobile-game-progress-text">STARTING GAME…</p>
+      <button id="mobile-game-retry" type="button" hidden>↻ RETRY DOWNLOAD</button>
+    </div>
+  </div>
+</div>
 <div class="project-modal" id="project-modal" aria-hidden="true"><div class="modal-backdrop" data-close-modal></div><div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close" id="modal-close" aria-label="Close project">×</button><div class="modal-media" id="modal-media"></div><div class="modal-copy"><p class="eyebrow" id="modal-category">PROJECT</p><h3 id="modal-title">Project title</h3><p id="modal-description"></p><a class="modal-source" id="modal-source" href="#" target="_blank" rel="noreferrer">Open original ↗</a></div></div></div>
 <script>document.getElementById('year').textContent=new Date().getFullYear();</script>
 </body></html>

@@ -5,7 +5,7 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <title>Unity Web Player | Mario Kart Clone</title>
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
-    <link rel="stylesheet" href="TemplateData/style.css?v=embedded-fill-1">
+    <link rel="stylesheet" href="TemplateData/style.css?v=mobile-touch-1">
     <style>
       #game-audio-toggle {
         position: fixed;
@@ -201,13 +201,40 @@
       }
 
 
+      let unityInstanceRef = null;
+      const notifyPortfolio = (type, detail = {}) => {
+        if (window.parent !== window) {
+          window.parent.postMessage({source:"genius-realms-hovercraft", type, ...detail}, window.location.origin);
+        }
+      };
+
+      window.addEventListener("message", async (event) => {
+        if (event.source !== window.parent || event.origin !== window.location.origin ||
+            event.data?.source !== "genius-realms-parent" || event.data?.type !== "quit") return;
+        try {
+          if (unityInstanceRef) {
+            const instance = unityInstanceRef;
+            unityInstanceRef = null;
+            await instance.Quit();
+          }
+          const contexts = window.__gameAudioContexts || [];
+          await Promise.all(contexts.map(context => context.close().catch(() => {})));
+        } catch (error) {
+          console.warn("Unity shutdown reported an issue:", error);
+        } finally {
+          notifyPortfolio("quit-complete");
+        }
+      });
+
       var script = document.createElement("script");
-      script.src = loaderUrl;
+      script.src = loaderUrl + "?v=mobile-overlay-1";
+      script.onerror = () => notifyPortfolio("error", {message:"The Unity loader file could not be downloaded."});
       script.onload = () => {
         const loadingContainer = document.querySelector("#unity-loading-container");
         const progressBarFull = document.querySelector("#unity-progress-bar-full");
 
         createUnityInstance(canvas, config, (progress) => {
+          notifyPortfolio("progress", {progress});
           if (progress < 1) {
             loadingContainer.style.display = "block";
             progressBarFull.style.width = 100 * progress + "%";
@@ -215,12 +242,15 @@
             loadingContainer.style.display = "none";
           }
         }).then((unityInstance) => {
+                unityInstanceRef = unityInstance;
                 document.querySelector("#unity-fullscreen-button").onclick = () => {
                   unityInstance.SetFullscreen(1);
                 };
-
+                notifyPortfolio("ready");
               }).catch((message) => {
-                alert(message);
+                console.error("Unity failed to initialize:", message);
+                unityShowBanner(String(message), "error");
+                notifyPortfolio("error", {message:String(message)});
               });
             };
 

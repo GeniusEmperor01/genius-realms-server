@@ -52,9 +52,8 @@ function projectLabel(category) {
 }
 
 function getVisibleProjects() {
-  const mobile = window.matchMedia('(max-width: 700px)').matches;
   return (Array.isArray(portfolio.projects) ? portfolio.projects : []).filter(project =>
-    (currentFilter === 'all' || project.category === currentFilter) && !(mobile && project.embedUrl)
+    currentFilter === 'all' || project.category === currentFilter
   );
 }
 
@@ -86,6 +85,17 @@ function renderProjects() {
       image.classList.add('project-game-preview');
       image.dataset.gameUrl = safeUrl(project.embedUrl);
       image.append(makePlaceholder('HOVERCRAFT RACING'));
+      const mobileLaunch = document.createElement('button');
+      mobileLaunch.type = 'button';
+      mobileLaunch.className = 'project-mobile-launch';
+      mobileLaunch.textContent = '▶  PLAY GAME';
+      mobileLaunch.setAttribute('aria-label', 'Play Hovercraft Racing');
+      mobileLaunch.addEventListener('click', event => {
+        event.preventDefault();
+        event.stopPropagation();
+        launchMobileGame(project);
+      });
+      image.append(mobileLaunch);
     } else if (project.video) {
       const video = document.createElement('video');
       video.className = 'project-video';
@@ -168,6 +178,175 @@ function startGameDisplayFps(output) {
   };
   gameDisplayFpsRaf = requestAnimationFrame(sample);
 }
+
+let mobileGameSession = null;
+let mobileGameHistoryPushed = false;
+let mobileGameFullscreenEntered = false;
+
+function setMobileGameOrientationHint() {
+  const overlay = $('mobile-game-overlay');
+  if (!overlay || !mobileGameSession) return;
+  overlay.classList.toggle('is-portrait', window.matchMedia('(orientation: portrait)').matches);
+}
+
+function mountMobileGameFrame() {
+  const session = mobileGameSession;
+  if (!session || !session.active) return;
+  const host = $('mobile-game-frame-host');
+  host.replaceChildren();
+  const frame = document.createElement('iframe');
+  frame.className = 'mobile-game-frame';
+  frame.title = 'Hovercraft Racing mobile game';
+  frame.allow = 'autoplay; fullscreen; gamepad; xr-spatial-tracking';
+  frame.allowFullscreen = true;
+  frame.referrerPolicy = 'strict-origin-when-cross-origin';
+  frame.setAttribute('loading', 'eager');
+  frame.addEventListener('error', () => showMobileGameError('The game could not be downloaded. Check your connection and try again.'));
+  session.frame = frame;
+  host.append(frame);
+  frame.src = session.url;
+  $('mobile-game-progress').style.width = '0%';
+  $('mobile-game-progress-text').textContent = 'DOWNLOADING GAME · 0%';
+  $('mobile-game-status').textContent = 'LOADING';
+  $('mobile-game-error').hidden = true;
+  $('mobile-game-loading').hidden = false;
+}
+
+function showMobileGameError(message) {
+  if (!mobileGameSession?.active) return;
+  $('mobile-game-status').textContent = 'LOAD FAILED';
+  $('mobile-game-progress-text').textContent = message || 'The game could not be loaded.';
+  $('mobile-game-error').hidden = false;
+}
+
+function launchMobileGame(project) {
+  if (mobileGameSession?.active) return;
+  const url = safeUrl(project.embedUrl);
+  if (!url) return;
+
+  const overlay = $('mobile-game-overlay');
+  const scrollY = window.scrollY;
+  mobileGameSession = {active:true,url,frame:null,scrollY,quitResolver:null};
+  mobileGameFullscreenEntered = false;
+
+  // Freeze the document at its current scroll position while the game owns touch input.
+  mobileGameSession.bodyStyle = document.body.style.cssText;
+  mobileGameSession.htmlStyle = document.documentElement.style.cssText;
+  document.body.style.position = 'fixed';
+  document.body.style.top = '-' + scrollY + 'px';
+  document.body.style.left = '0';
+  document.body.style.right = '0';
+  document.body.style.width = '100%';
+  document.body.style.overflow = 'hidden';
+  document.documentElement.style.overflow = 'hidden';
+
+  overlay.hidden = false;
+  overlay.classList.add('is-open');
+  overlay.setAttribute('aria-hidden','false');
+  $('mobile-game-status').textContent = 'PREPARING';
+  $('mobile-game-loading').hidden = false;
+  $('mobile-game-error').hidden = true;
+  $('mobile-game-progress').style.width = '0%';
+  $('mobile-game-progress-text').textContent = 'STARTING GAME…';
+  setMobileGameOrientationHint();
+
+  // These calls are made directly from the player's tap. iOS may reject both;
+  // the fixed overlay remains the fullscreen fallback.
+  if (overlay.requestFullscreen) {
+    overlay.requestFullscreen().then(() => { mobileGameFullscreenEntered = true; }).catch(() => {});
+  }
+  if (screen.orientation?.lock) screen.orientation.lock('landscape').catch(() => {});
+  try {
+    history.pushState({...history.state,mobileGameOverlay:true},'',location.href);
+    mobileGameHistoryPushed = true;
+  } catch { mobileGameHistoryPushed = false; }
+
+  mountMobileGameFrame();
+}
+
+async function closeMobileGame(options = {}) {
+  const session = mobileGameSession;
+  if (!session?.active) return;
+  session.active = false;
+  $('mobile-game-status').textContent = 'CLOSING';
+  const frame = session.frame;
+
+  // Ask Unity to quit and close its audio contexts before destroying the iframe.
+  const quitAcknowledged = new Promise(resolve => { session.quitResolver = resolve; });
+  if (frame?.contentWindow) {
+    try { frame.contentWindow.postMessage({source:'genius-realms-parent',type:'quit'},location.origin); } catch {}
+    await Promise.race([quitAcknowledged,new Promise(resolve => setTimeout(resolve,1100))]);
+  }
+  if (frame) frame.src = 'about:blank';
+  $('mobile-game-frame-host').replaceChildren();
+
+  if (document.fullscreenElement === $('mobile-game-overlay') && document.exitFullscreen) {
+    try { await document.exitFullscreen(); } catch {}
+  }
+  mobileGameFullscreenEntered = false;
+  try { screen.orientation?.unlock?.(); } catch {}
+
+  const overlay = $('mobile-game-overlay');
+  overlay.classList.remove('is-open','is-portrait');
+  overlay.setAttribute('aria-hidden','true');
+  overlay.hidden = true;
+  document.body.style.cssText = session.bodyStyle;
+  document.documentElement.style.cssText = session.htmlStyle;
+  window.scrollTo(0,session.scrollY);
+  mobileGameSession = null;
+
+  if (!options.fromPop && mobileGameHistoryPushed && history.state?.mobileGameOverlay) {
+    mobileGameHistoryPushed = false;
+    history.back();
+  } else {
+    mobileGameHistoryPushed = false;
+  }
+}
+
+window.addEventListener('message', event => {
+  const session = mobileGameSession;
+  if (!session?.active || !session.frame || event.source !== session.frame.contentWindow || event.origin !== location.origin) return;
+  const data = event.data;
+  if (!data || data.source !== 'genius-realms-hovercraft') return;
+
+  if (data.type === 'progress') {
+    const progress = Math.max(0,Math.min(1,Number(data.progress) || 0));
+    $('mobile-game-progress').style.width = (progress * 100) + '%';
+    $('mobile-game-progress-text').textContent = 'DOWNLOADING GAME · ' + Math.round(progress * 100) + '%';
+  } else if (data.type === 'ready') {
+    $('mobile-game-progress').style.width = '100%';
+    $('mobile-game-progress-text').textContent = 'GAME READY';
+    $('mobile-game-status').textContent = 'READY';
+    $('mobile-game-loading').hidden = true;
+  } else if (data.type === 'error') {
+    showMobileGameError(data.message || 'The game failed to start.');
+  } else if (data.type === 'quit-complete') {
+    session.quitResolver?.();
+  }
+});
+
+window.addEventListener('popstate',() => {
+  if (mobileGameSession?.active) closeMobileGame({fromPop:true});
+});
+window.addEventListener('orientationchange',setMobileGameOrientationHint);
+window.addEventListener('resize',setMobileGameOrientationHint);
+document.addEventListener('fullscreenchange',() => {
+  if (mobileGameSession?.active && mobileGameFullscreenEntered && !document.fullscreenElement) {
+    closeMobileGame({fromFullscreen:true});
+  }
+});
+document.addEventListener('keydown',event => {
+  if (event.key === 'Escape' && mobileGameSession?.active) closeMobileGame();
+});
+document.addEventListener('gesturestart',event => {
+  if (mobileGameSession?.active) event.preventDefault();
+},{passive:false});
+document.addEventListener('touchmove',event => {
+  if (mobileGameSession?.active && !event.target.closest('#mobile-game-frame-host')) event.preventDefault();
+},{passive:false});
+document.addEventListener('wheel',event => {
+  if (mobileGameSession?.active) event.preventDefault();
+},{passive:false});
 
 function openProject(project) {
   const info = sourceInfo(project.url);
@@ -671,6 +850,8 @@ function loadModel(item) {
 }
 
 function setupModal() {
+  $('mobile-game-exit').addEventListener('click',() => closeMobileGame());
+  $('mobile-game-retry').addEventListener('click',mountMobileGameFrame);
   $('modal-close').addEventListener('click',closeProject);
   $('project-modal').addEventListener('click',event => { if (event.target.matches('[data-close-modal]')) closeProject(); });
   window.addEventListener('keydown',event => { if (event.key === 'Escape') closeProject(); });
@@ -960,11 +1141,14 @@ function updateProjectCarousel() {
       if (visibleProjects[index]) openProject(visibleProjects[index]);
     });
     card.onclick = event => {
-      if (suppressCarouselClick || event.target.closest('.project-game-frame, .project-game-expand')) return;
+      if (suppressCarouselClick || event.target.closest('.project-game-frame, .project-game-expand, .project-mobile-launch')) return;
       if (index !== activeProjectIndex) { activeProjectIndex = index; paint(); return; }
       const visibleProjects = getVisibleProjects();
       const selected = visibleProjects[index];
-      if (selected && !selected.video) openProject(selected);
+      if (selected && !selected.video) {
+        if (selected.embedUrl && window.matchMedia('(max-width: 700px)').matches) return;
+        openProject(selected);
+      }
     };
   });
 
