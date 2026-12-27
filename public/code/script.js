@@ -29,6 +29,11 @@ let reelPlayerState = -1;
 let reelMuted = false;
 
 const $ = id => document.getElementById(id);
+const iconSvg = name => {
+ const paths = {up:'M7 17 17 7M7 7h10v10',play:'m8 5 11 7-11 7z',pause:'M8 5v14M16 5v14',volume:'M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13',mute:'M11 5 6 9H3v6h3l5 4zM16 9l5 6m0-6-5 6',expand:'M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',refresh:'M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4'};
+ return '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="'+(paths[name]||paths.up)+'"/></svg>';
+};
+
 const escapeText = value => String(value == null ? '' : value);
 
 function youtubeId(url) {
@@ -94,7 +99,7 @@ function renderProjects() {
       const mobileLaunch = document.createElement('button');
       mobileLaunch.type = 'button';
       mobileLaunch.className = 'project-mobile-launch';
-      mobileLaunch.textContent = '▶  PLAY GAME';
+      mobileLaunch.innerHTML = iconSvg('play') + ' PLAY GAME';
       mobileLaunch.setAttribute('aria-label', 'Play Hovercraft Racing');
       mobileLaunch.addEventListener('click', event => {
         event.preventDefault();
@@ -124,8 +129,8 @@ function renderProjects() {
 
     const open = project.embedUrl ? document.createElement('button') : document.createElement('span');
     open.className = project.embedUrl ? 'project-open project-game-expand' : 'project-open';
-    if (project.embedUrl) { open.type = 'button'; open.textContent = '⛶ EXPAND'; open.setAttribute('aria-label', 'Expand Hovercraft Racing'); }
-    else open.textContent = project.video ? '' : '↗';
+    if (project.embedUrl) { open.type = 'button'; open.innerHTML = iconSvg('expand') + ' EXPAND'; open.setAttribute('aria-label', 'Expand Hovercraft Racing'); }
+    else open.innerHTML = project.video ? '' : iconSvg('up');
     image.append(open);
 
 
@@ -550,7 +555,7 @@ function openProject(project) {
     const refresh = document.createElement('button');
     refresh.type = 'button';
     refresh.className = 'game-player-button';
-    refresh.textContent = '↻ RESTART';
+    refresh.innerHTML = iconSvg('refresh') + ' RESTART';
     refresh.addEventListener('click', () => {
       const currentSrc = frame.src;
       frame.src = 'about:blank';
@@ -560,7 +565,7 @@ function openProject(project) {
     const fullscreen = document.createElement('button');
     fullscreen.type = 'button';
     fullscreen.className = 'game-player-button game-player-fullscreen';
-    fullscreen.textContent = '⛶ FULLSCREEN';
+    fullscreen.innerHTML = iconSvg('expand') + ' FULLSCREEN';
     fullscreen.addEventListener('click', async () => {
       try {
         if (!document.fullscreenElement) await stage.requestFullscreen();
@@ -592,13 +597,13 @@ function openProject(project) {
   } else {
     const message = document.createElement('div');
     message.className = 'viewer-empty';
-    message.innerHTML = '<span class="viewer-empty-mark">↗</span><p>Open this project in a new tab</p>';
+    message.innerHTML = '<span class="viewer-empty-mark">'+iconSvg('up')+'</span><p>Open this project in a new tab</p>';
     media.append(message);
   }
   const source = $('modal-source');
   const url = safeUrl(project.url);
   source.href = url || '#';
-  source.textContent = playableUrl ? 'OPEN GAME PAGE ↗' : 'OPEN ORIGINAL ↗';
+  source.innerHTML = (playableUrl ? 'OPEN GAME PAGE ' : 'OPEN ORIGINAL ') + iconSvg('up');
   source.hidden = !url;
   if (info.kind === 'link' && url && !playableUrl) window.open(url,'_blank','noopener,noreferrer');
   $('project-modal').classList.toggle('game-open', Boolean(playableUrl));
@@ -674,7 +679,7 @@ function showReelFallback(message) {
   link.href = safeUrl($('hero-reel-link')?.href) || 'https://youtu.be/' + showreelVideoId;
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
-  link.textContent = 'WATCH ON YOUTUBE ↗';
+  link.innerHTML = 'WATCH ON YOUTUBE ' + iconSvg('up');
 
   fallback.append(note, link);
   wrap.replaceChildren(fallback);
@@ -739,7 +744,7 @@ function createShowreelPlayer() {
 function updateReelState(state) {
   reelPlayerState = state;
   const playing = state === YT.PlayerState.PLAYING;
-  $('reel-play').innerHTML = playing ? '<span aria-hidden="true">Ⅱ</span>' : '<span aria-hidden="true">▶</span>';
+  $('reel-play').innerHTML = iconSvg(playing ? 'pause' : 'play');
   $('reel-play').setAttribute('aria-label', playing ? 'Pause video' : 'Play video');
 }
 
@@ -768,7 +773,7 @@ function setupShowreelControls() {
     if (volume > 0) showreelFrame.unMute();
     else showreelFrame.mute();
     reelMuted = volume === 0;
-    $('reel-mute').textContent = reelMuted ? '×' : '♫';
+    $('reel-mute').innerHTML = iconSvg(reelMuted ? 'mute' : 'volume');
   });
   $('reel-mute').addEventListener('click', () => {
     if (!showreelFrame) return;
@@ -777,7 +782,7 @@ function setupShowreelControls() {
       showreelFrame.setVolume(Number($('reel-volume').value) || 85);
     } else showreelFrame.mute();
     reelMuted = !reelMuted;
-    $('reel-mute').textContent = reelMuted ? '×' : '♫';
+    $('reel-mute').innerHTML = iconSvg(reelMuted ? 'mute' : 'volume');
   });
   $('reel-fullscreen').addEventListener('click', () => {
     const wrap = $('hero-reel-card');
@@ -844,7 +849,7 @@ async function setupViewer() {
       $('viewer-empty').style.display = 'flex';
       $('viewer-empty').querySelector('p').textContent = 'The graphics context was interrupted. Retry the 3D preview.';
       $('viewer-error-actions').hidden = false;
-      if ($('viewer-retry')) $('viewer-retry').textContent = '↻ RETRY 3D VIEWER';
+      if ($('viewer-retry')) $('viewer-retry').innerHTML = iconSvg('refresh') + ' RETRY 3D VIEWER';
     },false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -858,11 +863,11 @@ async function setupViewer() {
     controls.minDistance = .35;
     controls.maxDistance = 30;
     controls.target.set(0,0,0);
-    scene.add(new THREE.HemisphereLight(0xd9c8a5,0x24201a,2.1));
-    const key = new THREE.DirectionalLight(0xffe4b0,3.0);
+    scene.add(new THREE.HemisphereLight(0xf4e8d2,0x51483b,2.7));
+    const key = new THREE.DirectionalLight(0xffedc8,3.8);
     key.position.set(4,7,5);
     scene.add(key);
-    const fill = new THREE.DirectionalLight(0xffffff,1.1);
+    const fill = new THREE.DirectionalLight(0xffffff,1.65);
     fill.position.set(-5,2,-4);
     scene.add(fill);
     const grid = new THREE.GridHelper(12,24,0x8b7040,0x3d3425);
@@ -1260,7 +1265,7 @@ function loadModel(item) {
     $('viewer-empty').style.display = 'flex';
     $('viewer-empty').querySelector('p').textContent = 'This model could not be loaded. Check your connection and try again.';
     $('viewer-error-actions').hidden = false;
-    if ($('viewer-retry')) $('viewer-retry').textContent = '↻ RETRY MODEL';
+    if ($('viewer-retry')) $('viewer-retry').innerHTML = iconSvg('refresh') + ' RETRY MODEL';
   });
 }
 function setupModal() {
@@ -1350,7 +1355,7 @@ function setupContactForm() {
       status.textContent = 'Could not send right now. Please email geniusomojasola@gmail.com or use WhatsApp below.';
     } finally {
       submit.disabled = false;
-      submit.innerHTML = 'Send inquiry <span>↗</span>';
+      submit.innerHTML = 'Send inquiry ' + iconSvg('up');
     }
   });
 }
