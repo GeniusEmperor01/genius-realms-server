@@ -291,8 +291,6 @@ body{font-family:var(--sans);background:var(--bg);color:var(--ink)}
 
 /* Scroll-scrubbed headset footage behind the hero headline */
 .hero-panel h1{text-shadow:0 2px 28px rgba(0,0,0,.38)}
-@media(max-width:560px){.hero-headset-video{object-position:56% center;opacity:.66;filter:blur(2px) brightness(1.14)}.hero-video-shade{background:linear-gradient(90deg,rgba(9,10,10,.76),rgba(9,10,10,.58)),linear-gradient(0deg,#090a0a,transparent 70%)}}
-@media(prefers-reduced-motion:reduce){.hero-headset-video{opacity:.5;filter:blur(2.5px) brightness(1.12)}}
 
 @media(max-width:700px){.project-carousel{grid-template-columns:32px minmax(0,1fr) 32px;gap:6px}.project-grid{height:clamp(350px,112vw,470px)}.project-card{width:88%;top:5px;height:calc(100% - 12px)}.project-card .project-meta{min-height:96px}.project-carousel-arrow{width:32px;height:36px;font-size:15px}}
 
@@ -939,10 +937,8 @@ body{background:#070706}
   background:#070706;
 }
 .hero-visual{
-  position:absolute;z-index:1;right:1.5%;top:0;width:58%;height:100%;
-  display:grid;place-items:center;pointer-events:none;overflow:visible;
-  transform:translate3d(calc(var(--hero-pointer-x)*.018),calc(var(--hero-pointer-y)*.018),0);
-  transition:transform .18s ease-out;
+  position:absolute;z-index:auto;right:1.5%;top:0;width:58%;height:100%;
+  display:grid;place-items:center;pointer-events:none;overflow:visible;transform:none;filter:none;opacity:1;
 }
 .hero-visual-glow{
   position:absolute;left:50%;top:48%;width:min(88%,720px);height:78%;
@@ -987,7 +983,7 @@ body{background:#070706}
   height:auto;max-height:none;min-height:0;display:flex;flex-direction:column;
   align-items:stretch;justify-content:flex-start;padding:18px 20px 22px;
  }
- .hero-visual{position:relative;inset:auto;right:auto;top:auto;width:100%;height:clamp(260px,78vw,390px);margin:-4px 0 0;transform:none}
+ .hero-visual{position:relative;inset:auto;right:auto;top:auto;width:100%;height:clamp(260px,78vw,390px);margin:-4px 0 0;transform:none;z-index:auto}
  .hero-visual-glow{width:94%;height:82%;top:48%;filter:blur(24px);background:radial-gradient(ellipse at center,rgba(201,162,75,.28),rgba(201,162,75,.11) 42%,transparent 73%)}
  .hero-headset-video{width:112%;height:112%;max-height:none;object-fit:contain;transform:translateY(0) scale(1.03);object-position:center}
  .hero-particles{height:clamp(260px,78vw,390px);top:18px;bottom:auto}
