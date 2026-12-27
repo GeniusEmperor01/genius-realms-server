@@ -6,7 +6,7 @@ const DATA_PATH = new URL('./data/portfolio.json', window.location.href);
 const fallbackData = {
   profile: {name:'Omojasola Solomon',email:'geniusomojasola@gmail.com',whatsapp:'2348119809701',youtube:'https://www.youtube.com/@geniusrealms',showreel:'https://youtu.be/N2yVij9h-Y8'},
   projects: [{id:'creative-showreel',title:'Creative Showreel',category:'video',description:'A selection of creative work across editing, motion and visual effects.',url:'https://youtu.be/N2yVij9h-Y8'}],
-  models: [{id:'school-desk',title:'School Desk',description:'Interactive 3D model sample.',src:'3D%20Models/School%20Desk.glb'}]
+  models: [{id:'school-desk',title:'School Desk',description:'Interactive 3D model sample.',src:'models/School%20Desk.glb'}]
 };
 let portfolio = fallbackData;
 let currentFilter = 'all';

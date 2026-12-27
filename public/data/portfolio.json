@@ -52,19 +52,19 @@
       "id": "school-desk",
       "title": "School Desk",
       "description": "3D model sample · GLB",
-      "src": "3D%20Models/School%20Desk.glb"
+      "src": "models/School%20Desk.glb"
     },
     {
       "id": "barrel",
       "title": "GameReady-Barrel",
       "description": "GameReady Model Sample",
-      "src": "3D%20Models/BARREL.glb"
+      "src": "models/BARREL.glb"
     },
     {
       "id": "bike",
       "title": "Bike",
       "description": "3D model sample · GLB",
-      "src": "3D%20Models/Bike.glb"
+      "src": "models/Bike.glb"
     }
   ]
 }
