@@ -194,7 +194,9 @@ let suspendedPageMedia = null;
 let suspendedViewerModel = null;
 let viewerStopRender = null;
 let viewerResizeObserver = null;
+let viewerVisibilityObserver = null;
 let viewerVisibilityHandler = null;
+let viewerWindowResizeHandler = null;
 let viewerIsSuspended = false;
 
 function suspendPortfolioForGame() {
@@ -220,7 +222,13 @@ function suspendPortfolioForGame() {
   });
 
   // Stop the YouTube player too; it is an iframe-backed media session.
-  try { showreelFrame?.pauseVideo?.(); } catch {}
+  try {
+    showreelFrame?.pauseVideo?.();
+    showreelFrame?.destroy?.();
+  } catch {}
+  showreelFrame = null;
+  if (showreelClock) clearInterval(showreelClock);
+  showreelClock = null;
 
   // Release WebGL resources while Unity is active to avoid competing GPU
   // contexts and retained model textures on memory-constrained phones.
@@ -230,6 +238,8 @@ function suspendPortfolioForGame() {
     modelLoadToken++;
     if (viewerStopRender) viewerStopRender();
     if (viewerResizeObserver) viewerResizeObserver.disconnect();
+    if (viewerVisibilityObserver) viewerVisibilityObserver.disconnect();
+    if (viewerWindowResizeHandler) window.removeEventListener('resize',viewerWindowResizeHandler);
     if (viewerVisibilityHandler) document.removeEventListener('visibilitychange',viewerVisibilityHandler);
     if (modelTransitionFrame) cancelAnimationFrame(modelTransitionFrame);
     modelTransitionFrame = 0;
@@ -265,22 +275,21 @@ async function restorePortfolioAfterGame() {
       if (source.type !== null) source.element.setAttribute('type',source.type);
     });
     try { video.load(); } catch {}
-    if (state.wasPlaying) {
-      const resume = () => {
-        if (!video.isConnected || !state.wasPlaying) return;
+    const restorePlayback = () => {
+      if (!video.isConnected) return;
+      if (state.currentTime > 0) {
+        try { video.currentTime = state.currentTime; } catch {}
+      }
+      if (state.wasPlaying) {
         const play = video.play();
         if (play?.catch) play.catch(() => {});
-      };
-      if (video.readyState >= 2) resume();
-      else video.addEventListener('canplay',resume,{once:true});
-    } else if (state.currentTime > 0) {
-      const restoreTime = () => {
-        try { video.currentTime = state.currentTime; } catch {}
-      };
-      if (video.readyState >= 1) restoreTime();
-      else video.addEventListener('loadedmetadata',restoreTime,{once:true});
-    }
+      }
+    };
+    if (video.readyState >= 1) restorePlayback();
+    else video.addEventListener('loadedmetadata',restorePlayback,{once:true});
   });
+
+  if (document.querySelector('.showreel-section')) setupShowreelPlayer();
 
   if (suspendedViewerModel) {
     const model = suspendedViewerModel;
@@ -852,8 +861,13 @@ async function setupViewer() {
       camera.updateProjectionMatrix();
       renderer.render(scene,camera);
     };
-    if ('ResizeObserver' in window) new ResizeObserver(resize).observe(viewport);
-    else window.addEventListener('resize',resize,{passive:true});
+    if ('ResizeObserver' in window) {
+      viewerResizeObserver = new ResizeObserver(resize);
+      viewerResizeObserver.observe(viewport);
+    } else {
+      viewerWindowResizeHandler = resize;
+      window.addEventListener('resize',viewerWindowResizeHandler,{passive:true});
+    }
     resize();
 
     let viewerFrame = 0;
@@ -875,7 +889,7 @@ async function setupViewer() {
     };
     viewerResizeObserver = null;
     if ('IntersectionObserver' in window) {
-      const viewerVisibility = new IntersectionObserver(entries => {
+      viewerVisibilityObserver = new IntersectionObserver(entries => {
         viewerVisible = entries[0].isIntersecting;
         if (viewerVisible && !viewerFrame && !document.hidden) renderViewer();
         else if (!viewerVisible && viewerFrame) {
@@ -883,8 +897,7 @@ async function setupViewer() {
           viewerFrame = 0;
         }
       }, {threshold:0.01});
-      viewerVisibility.observe(viewport);
-      viewerResizeObserver = viewerVisibility;
+      viewerVisibilityObserver.observe(viewport);
     }
     viewerVisibilityHandler = () => {
       if (document.hidden && viewerFrame) { cancelAnimationFrame(viewerFrame); viewerFrame = 0; }
