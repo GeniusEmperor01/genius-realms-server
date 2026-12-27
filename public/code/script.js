@@ -702,6 +702,14 @@ async function setupViewer() {
     if (!canvas || !viewport) throw new Error('Viewer elements are missing.');
     renderer = new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,1.5));
+    canvas.addEventListener('webglcontextlost',event => {
+      event.preventDefault();
+      $('viewer-status').textContent = '3D PREVIEW PAUSED';
+      $('viewer-empty').style.display = 'flex';
+      $('viewer-empty').querySelector('p').textContent = 'The graphics context was interrupted. Retry the 3D preview.';
+      $('viewer-error-actions').hidden = false;
+      if ($('viewer-retry')) $('viewer-retry').textContent = '↻ RETRY 3D VIEWER';
+    },false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
@@ -925,7 +933,7 @@ function loadModel(item) {
   $('viewer-status').textContent = 'LOADING / ' + escapeText(item.title).toUpperCase();
   $('viewer-empty').style.display = 'none';
   $('viewer-progress').hidden = false;
-  $('viewer-progress-fill').style.width = '0%';
+  $('viewer-progress-fill').style.width = '0%';\n  $('viewer-progress-fill').classList.remove('is-indeterminate');
   $('viewer-error-actions').hidden = true;
 
   // Remove the previous model immediately; a late response from it is discarded below.
@@ -983,10 +991,10 @@ function loadModel(item) {
     if (token !== modelLoadToken) return;
     if (progress.total > 0) {
       const percent = Math.min(100,Math.round(progress.loaded/progress.total*100));
-      $('viewer-progress-fill').style.width = percent + '%';
+      $('viewer-progress-fill').classList.remove('is-indeterminate');\n      $('viewer-progress-fill').style.width = percent + '%';
       $('viewer-status').textContent = 'LOADING / ' + percent + '%';
     } else {
-      $('viewer-progress-fill').style.width = '35%';
+      $('viewer-progress-fill').classList.add('is-indeterminate');
       const mb = (progress.loaded/1048576).toFixed(1);
       $('viewer-status').textContent = 'LOADING / ' + mb + ' MB RECEIVED';
     }
